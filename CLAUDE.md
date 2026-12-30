@@ -40,11 +40,12 @@ Live at https://irish-nfl-show.pages.dev. Pushing to `main` deploys it (Cloudfla
 ## Design
 "Broadcast": TV match graphics in team colours. Two colour schemes, blue (standard) and dark, set by the variables at the top of the CSS. Both have dark pages, so logos always come from ESPN's `500-dark` set.
 - `banner()` is the full-width match graphic, `gameBar()` the smaller one, and `.band` the team-colour heading on team, player and draft pages (pass a team code to `head()`).
+- Every section collapses. `addFolds()` does it after each render for any `.panel > h2`, `.slot` or top-level `h2`, so give each new block a heading.
 - Every page is in the top menu. Nothing is grouped, by request.
 - Finished-game pages must print on one A4 page (`.review-print`).
 
 ## Local storage
-IndexedDB `irishNflShowDB` v5: `pinned`, `meta` (theme). Don't rename these stores. Show Notes and Show Planner were removed on request in Dec 2026; the old `notes` store is left alone because it may hold someone's notes.
+IndexedDB `irishNflShowDB` v5: `pinned`, `meta` (theme, folds). Don't rename these stores. Show Notes and Show Planner were removed on request in Dec 2026; the old `notes` store is left alone because it may hold someone's notes.
 
 ## Run it locally
 `node scripts/fetch-nfl-data.mjs`, then serve the folder with any static server and open it.

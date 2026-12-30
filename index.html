@@ -69,6 +69,11 @@ footer{text-align:center;padding:26px 16px 34px;margin-top:24px;background:var(-
 .bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px;margin-bottom:32px}.bar{background:var(--panel);display:flex;flex-direction:column;container-type:inline-size}.bar .slot{background:var(--bg);margin:0;padding-bottom:12px}
 .bar .vsb{height:104px}.bar .sd{gap:1.7cqi;padding:0 calc(8.2cqi + 8px) 0 2cqi}.bar .sd.h{padding:0 2cqi 0 calc(8.2cqi + 8px)}.bar .slogo{width:11.4cqi;height:80px}.bar .nm{font-size:clamp(16px,4.6cqi,34px)}.bar .mid{width:clamp(74px,16.4cqi,116px)}.bar .mid b{font-size:clamp(26px,5.3cqi,37px)}
 .ft{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:12px 8px 12px 18px;flex:1}.ft p{margin:0;font-size:17px;line-height:1.35}.ft .meta{color:var(--muted);font-size:14px;line-height:1.45;margin-top:4px}.wx:not(:empty)::before{content:' · '}
+/* collapsible sections */
+.fh{position:relative;cursor:pointer}h2.fh:not(.row>*),.slot.fh{padding-right:46px}.row>.fh{flex:1}.row>.fold{margin:-7px -10px -7px 0}
+.fold{background:none;border:0;padding:0;width:44px;height:44px;flex:none;cursor:pointer;color:var(--muted);display:grid;place-items:center}.fold::before{content:'';width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(3px) rotate(-135deg)}.fold[aria-expanded=false]::before{transform:translateY(-3px) rotate(45deg)}.fh:hover .fold,.fold:hover,.fold[aria-expanded=false]{color:var(--orange)}
+.fh>.fold{position:absolute;right:-10px;top:50%;margin-top:-22px}.panel>.shut,.panel>.row:has(>.shut){margin-bottom:0!important}.bar:has(>.shut){align-self:start;background:none}.newsgrid>h2{grid-column:1/-1}
+@media screen{.hid{display:none!important}}
 /* full-width match banner */
 .top{margin:-28px calc(50% - 50vw) 32px}.top .vsb{height:clamp(330px,30vw,440px)}.top .sd{display:block}.top .slogo{position:absolute;height:72%;width:62%;top:5%;left:max(20px,calc(50vw - 720px));object-position:center}.top .h .slogo{left:auto;right:max(20px,calc(50vw - 720px))}
 .top .sd::after{content:'';position:absolute;inset:48% 0 0;background:linear-gradient(transparent,color-mix(in srgb,var(--tc),#000 55%) 78%)}.top .sd>div{position:absolute;z-index:1;bottom:20px;left:max(28px,calc(50vw - 722px));right:90px}.top .h>div{left:90px;right:max(28px,calc(50vw - 722px))}
@@ -94,7 +99,7 @@ footer{text-align:center;padding:26px 16px 34px;margin-top:24px;background:var(-
 @media(max-width:380px){.panel{padding:18px 12px}td,th{padding-left:4px;padding-right:4px}}
 @media print{
   :root,[data-theme]{color-scheme:light;--bg:#FFF;--panel:#FFF;--panel2:#FFF;--line:#BBB;--text:#000;--muted:#444;--orange:#000;--green:#000;--red:#000;--good:none;--bad:none}
-  .ticker,header,nav,footer,.noprint{display:none!important}body{font-size:11px}main{padding:0;max-width:none}h1{font-size:24px}h2{font-size:16px}h3{font-size:13px}.small,th,.points li,.tile .l,.rank,.tag{font-size:10px}td,th{padding:3px 5px}.points li{padding:4px 0}.points .k{font-size:11px;width:66px}.tile .v{font-size:18px}
+  .ticker,header,nav,footer,.noprint,.fold{display:none!important}body{font-size:11px}main{padding:0;max-width:none}h1{font-size:24px}h2{font-size:16px}h3{font-size:13px}.small,th,.points li,.tile .l,.rank,.tag{font-size:10px}td,th{padding:3px 5px}.points li{padding:4px 0}.points .k{font-size:11px;width:66px}.tile .v{font-size:18px}
   .panel{break-inside:avoid;padding:8px;margin-bottom:8px;border:1px solid #bbb}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}.logo-img,.slogo{filter:drop-shadow(0 0 .6px #000)}td .logo-img,.points .logo-img{width:15px;height:15px}h2 .logo-img{width:18px;height:18px}
   .top,.band{margin:0 0 8px;padding:0}.top .vsb{height:52px;border:1px solid #bbb}.sd,.band,.plr,.team-grid .tile{background:none;color:#000}.sd::after{display:none}.nm,.rc,.band h1,.plr{text-shadow:none}.top .sd{display:flex;gap:8px;padding:0 10px}.top .slogo,.top .h .slogo{position:static;width:36px;height:36px}.top .sd>div{position:static}.top .nm{font-size:20px}.top .rc,.top .mid span{font-size:10px}.top .mid{background:none;color:#000;transform:translateX(-50%)}.mid>*{transform:none}.top .mid b{font-size:22px}.band .muted{color:#444}.band .logo-img{width:40px!important;height:40px!important}.bar{break-inside:avoid}.bar .vsb{height:60px}.bar .slogo{width:30px;height:30px}.bar .mid{background:none;color:#000}.bars{gap:8px;grid-template-columns:1fr 1fr}
   .review-print{font-size:8.5px;line-height:1.3;zoom:.86}.review-print td,.review-print th{padding:1.5px 4px;font-size:8.5px}.review-print .points li{padding:2px 0;font-size:8.5px}.review-print .points .k{width:56px;font-size:9px}.review-print .small{font-size:7.5px}.review-print h2{font-size:12px;margin:0 0 3px!important}.review-print .panel{padding:5px;margin-bottom:5px}.review-print p{margin:3px 0}.review-print table{margin-bottom:4px!important}.review-print .chart{width:78%}.review-print #s-plays,.review-print #s-box{font-size:7.5px}.review-print #s-box td,.review-print #s-box th{padding:.5px 4px;font-size:7.5px}.review-print #s-plays .points li{padding:1px 0}.review-print #s-plays .panel:first-child li:nth-child(n+5){display:none}
@@ -725,7 +730,7 @@ async function reviewView(arg) {
   const best = (l, k, f) => `<tr><td class="muted">${l}</td><td>${topBy(wk, k, 3).map(p => `${logo(p.team, 18)} ${pcell(p)} <span class="muted small">${f(p)}</span>`).join('<br>')}</td></tr>`;
   return { title: `${weekName(week)} review`, html: head(`${weekName(week)} review`, `${season} season. Built from play-by-play, which arrives overnight.`, `${select('reviewWeek', [SEASON(), SEASON() - 1].flatMap(y => [...Array(22)].map((_, i) => [`${y}-${22 - i}`, `${y} ${weekName(22 - i)}`])).filter(([k]) => { const [y, n] = k.split('-').map(Number); return y < ls || (y === ls && n <= lw); }), `${season}-${week}`, 'Week')}<button class="btn" data-copy="review">Copy as text</button><button class="btn" data-print>Print</button>`)
     + (all.length > has.length ? warn(`${plural(all.length - has.length, 'finished game')} still waiting for play-by-play. It usually arrives overnight.`) : '')
-    + (!has.length ? empty('No finished games to review for this week yet.') : `<div class="cards" style="margin-bottom:16px">${cards.map(([l, x, t]) => `<div class="card"><div class="orange small"><b>${l}</b></div><h3 style="margin:3px 0">${link(x)}</h3><div class="small">${esc(t)}</div></div>`).join('')}</div>
+    + (!has.length ? empty('No finished games to review for this week yet.') : `<h2 style="margin-bottom:12px">Week at a glance</h2><div class="cards" style="margin-bottom:16px">${cards.map(([l, x, t]) => `<div class="card"><div class="orange small"><b>${l}</b></div><h3 style="margin:3px 0">${link(x)}</h3><div class="small">${esc(t)}</div></div>`).join('')}</div>
     <div class="cols"><div><div class="panel"><h2>Our teams</h2><table class="stk"><tbody>${ours.map(o => `<tr><td class="nowrap">${logo(o.t)} <a href="#team/${o.t}">${esc(TEAMS[o.t].short)}</a><div class="small muted">${o.who}</div></td><td class="wide">${o.x ? `<a href="#game/${o.x.g.id}">${esc(ourLine(o))}</a>` : 'Did not play'}${o.x?.pts[0] ? `<div class="small muted">${esc(o.x.pts[0].t)}</div>` : ''}</td><td class="r nowrap">${o.s ? `${o.s.w}-${o.s.l}${o.s.t ? `-${o.s.t}` : ''}` : ''}</td></tr>`).join('')}</tbody></table>${season === SEASON() && week < META.current_week - 1 ? '<p class="small muted">Records are the latest, not as of this week.</p>' : ''}</div>
       <div class="panel"><h2>Biggest swings of the week</h2><ul class="points">${swings.map(({ b, x }) => `<li><span class="k"><a href="#game/${x.g.id}">${x.g.away.abbr} at ${x.g.home.abbr}</a></span><span>${logo(b.team, 18)} ${esc(b.d)} <span class="muted small">${qName(b.q)} ${b.t}, ${b.w} points of win chance</span></span></li>`).join('')}</ul></div></div>
     <div><div class="panel"><h2>Every game in a line</h2><table class="stk"><tbody>${all.map(x => `<tr><td class="nowrap"><b>${link(x)}</b></td><td class="small wide">${esc(x.pts[0]?.t || '')}</td></tr>`).join('')}</tbody></table></div>
@@ -835,7 +840,7 @@ async function statsView(arg) {
   const list = rows.filter(p => by(p) > 0 && (!UI.statTeam || p.team === UI.statTeam) && (!UI.statPos || (UI.statPos === 'DEF' ? posGroup(p.pos) === 'defense' : UI.statPos === 'RB' ? posGroup(p.pos) === 'rushing' : p.pos === UI.statPos)));
   const c = [...PLAYER_COLS, ...cols.map(col)], wk = [...Array(18)].map((_, i) => [i + 1, `Week ${i + 1}`]);
   return { title: 'Player Stats', html: head('Player stats', `${r.season} regular season${range ? `, ${UI.from === UI.to ? `Week ${UI.from}` : `Weeks ${UI.from} to ${UI.to}`}` : ''}. ${updatedNote(`players_${r.season}`)}`, select('statSeason', seasonOpts(), want, 'Season')) + fallbackNote(want, r)
-    + `<div class="panel"><div class="row" style="margin-bottom:10px">${pick('statCat', Object.entries(CATS).map(([k, v]) => [k, v.label]), UI.statCat)}</div>
+    + `<div class="panel"><h2>Player table</h2><div class="row" style="margin-bottom:10px">${pick('statCat', Object.entries(CATS).map(([k, v]) => [k, v.label]), UI.statCat)}</div>
       <div class="row" style="margin-bottom:10px">${select('statTeam', teamOpts(), UI.statTeam, 'Team')}${select('statPos', [['', 'All positions'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE'], ['DEF', 'Defenders']], UI.statPos, 'Position')}
       <span class="muted">From</span>${select('from', wk, UI.from, 'From week')}<span class="muted">to</span>${select('to', wk, UI.to, 'To week')}${range ? '<button class="btn" data-reset-weeks>Full season</button>' : ''}</div>
       ${table('players', c, list, { sort: c.findIndex(x => x.t === PCOL[cat.by][3]), limit: 50 })}</div>`
@@ -867,7 +872,7 @@ async function injuriesView(arg) {
 }
 async function newsView() {
   const n = (await tryLoad('news', [])).filter(x => !UI.newsTeam || x.teams.includes(UI.newsTeam));
-  return { title: 'News', html: head('News', updatedNote('news'), select('newsTeam', teamOpts(), UI.newsTeam, 'Team')) + `<div class="panel ${n.length ? 'newsgrid' : ''}">${n.map(x => newsItem(x).replace(/<div class="small muted">/, `<div class="small muted">${esc(x.d)}<br>`)).join('') || empty('No recent stories for this team.')}</div>` };
+  return { title: 'News', html: head('News', updatedNote('news'), select('newsTeam', teamOpts(), UI.newsTeam, 'Team')) + `<div class="panel ${n.length ? 'newsgrid' : ''}"><h2>Latest stories</h2>${n.map(x => newsItem(x).replace(/<div class="small muted">/, `<div class="small muted">${esc(x.d)}<br>`)).join('') || empty('No recent stories for this team.')}</div>` };
 }
 async function milestonesView() {
   const [m, games] = await Promise.all([milestones(), weekGames(SEASON(), META.current_week)]), on = {};
@@ -881,7 +886,7 @@ async function milestonesView() {
 async function teamsView() {
   const st = Object.fromEntries((await tryLoad(`standings_${SEASON()}`, [])).map(s => [s.team, s]));
   const list = Object.values(TEAMS).sort((a, b) => (st[b.abbr]?.pct || 0) - (st[a.abbr]?.pct || 0) || a.name.localeCompare(b.name));
-  return { title: 'Teams', html: head('Teams', 'Best record first.') + `<div class="team-grid">${list.map(t => { const s = st[t.abbr]; return `<a class="tile" style="${tcol(t.abbr)}" href="#team/${t.abbr}">${logo(t.abbr, 84)}<div><h3>${esc(t.short)}</h3><div class="l">${s ? `${s.w}-${s.l}${s.t ? `-${s.t}` : ''}, ${esc(s.div)}` : ''}</div></div></a>`; }).join('')}</div>` };
+  return { title: 'Teams', html: head('Teams', 'Best record first.') + `<h2 style="margin-bottom:12px">All 32 teams</h2><div class="team-grid">${list.map(t => { const s = st[t.abbr]; return `<a class="tile" style="${tcol(t.abbr)}" href="#team/${t.abbr}">${logo(t.abbr, 84)}<div><h3>${esc(t.short)}</h3><div class="l">${s ? `${s.w}-${s.l}${s.t ? `-${s.t}` : ''}, ${esc(s.div)}` : ''}</div></div></a>`; }).join('')}</div>` };
 }
 async function teamView(abbr) {
   const t = TEAMS[abbr]; if (!t) return { title: 'Team', html: empty('No team with that code.') };
@@ -889,8 +894,8 @@ async function teamView(abbr) {
   const s = st.find(x => x.team === abbr), x = stats[abbr], next = sched.find(g => g.state !== 'post'), mine = await teamPlayers(sp.season, abbr);
   after(() => squadPanel(abbr, 'depth'));
   const tile = (l, v, r) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div>${r || ''}</div>`;
-  return { title: t.name, html: `<div class="head band" style="${tcol(abbr)}"><div class="row">${logo(abbr, 68)}<div><h1>${esc(t.name)}</h1><div class="muted">${s ? `${s.w}-${s.l}${s.t ? `-${s.t}` : ''}, ${esc(s.div)}, ${s.conf} seed ${s.seed}${s.clinchText ? `. ${esc(s.clinchText)}` : ''}` : ''}</div></div></div>${next && next.home.abbr !== 'TBD' ? `<a class="btn on" href="#game/${next.id}">Next: ${next.home.abbr === abbr ? `v ${esc(next.away.short)}` : `at ${esc(next.home.short)}`}, ${when(next)}</a>` : ''}</div>
-    <div class="tiles" style="margin-bottom:16px">${x ? tile('Points scored', fmt(x.o.pts, 1), rk(x.or.pts)) + tile('Points allowed', fmt(x.d.pts, 1), rk(x.dr.pts)) + tile('Pass offence, EPA', fmt(x.o.epaPass, 2), rk(x.or.epaPass)) + tile('Pass defence, EPA', fmt(x.d.epaPass, 2), rk(x.dr.epaPass)) + tile('Run offence, EPA', fmt(x.o.epaRush, 2), rk(x.or.epaRush)) + tile('Run defence, EPA', fmt(x.d.epaRush, 2), rk(x.dr.epaRush)) + tile('Turnover margin', signed(x.margin), rk(x.mr)) : ''}${tile('Against the spread', bet.atsText)}${tile('Over/under', bet.ouText)}</div>
+  return { title: t.name, html: `<div class="head band" style="${tcol(abbr)}"><div class="row">${logo(abbr, 68)}<div><h1>${esc(t.name)}</h1><div class="muted">${s ? `${s.w}-${s.l}${s.t ? `-${s.t}` : ''}, ${esc(s.div)}, ${s.conf} seed ${s.seed}${s.clinchText ? `. ${esc(s.clinchText)}` : ''}` : ''}</div></div></div><div class="row noprint">${next && next.home.abbr !== 'TBD' ? `<a class="btn on" href="#game/${next.id}">Next: ${next.home.abbr === abbr ? `v ${esc(next.away.short)}` : `at ${esc(next.home.short)}`}, ${when(next)}</a>` : ''}</div></div>
+    <h2 style="margin-bottom:12px">${SEASON()} numbers</h2><div class="tiles" style="margin-bottom:16px">${x ? tile('Points scored', fmt(x.o.pts, 1), rk(x.or.pts)) + tile('Points allowed', fmt(x.d.pts, 1), rk(x.dr.pts)) + tile('Pass offence, EPA', fmt(x.o.epaPass, 2), rk(x.or.epaPass)) + tile('Pass defence, EPA', fmt(x.d.epaPass, 2), rk(x.dr.epaPass)) + tile('Run offence, EPA', fmt(x.o.epaRush, 2), rk(x.or.epaRush)) + tile('Run defence, EPA', fmt(x.d.epaRush, 2), rk(x.dr.epaRush)) + tile('Turnover margin', signed(x.margin), rk(x.mr)) : ''}${tile('Against the spread', bet.atsText)}${tile('Over/under', bet.ouText)}</div>
     <div class="cols"><div><div class="panel"><h2>${S} schedule</h2><table><tbody>${sched.map(g => { const h = g.home.abbr === abbr, me = h ? g.home : g.away, o = h ? g.away : g.home; return `<tr><td class="muted nowrap">${g.week <= 18 ? `Wk ${g.week}` : esc(weekName(g.week))}</td><td class="nowrap">${h ? 'v' : 'at'} ${logo(o.abbr, 18)} <a href="#team/${o.abbr}">${esc(o.short)}</a></td><td>${g.state === 'pre' ? `<span class="muted">${when(g)}</span>` : `<b class="${me.win ? 'green' : o.win ? 'red' : ''}">${me.win ? 'W' : o.win ? 'L' : g.state === 'in' ? 'Live' : 'T'} ${me.score}-${o.score}</b>`}</td><td class="r"><a class="muted" href="#game/${g.id}">›</a></td></tr>`; }).join('') || `<tr><td>${empty('No schedule yet.')}</td></tr>`}</tbody></table></div></div>
     <div><div class="panel"><h2>${sp.season} leaders</h2>${mine.length ? starTable(mine) : empty('No stats yet.')}</div><div class="panel"><h2>Injuries <span class="small muted">${updatedNote('injuries')}</span></h2>${injList(inj[abbr])}</div></div></div>
     <div class="panel"><div class="row between" style="margin-bottom:8px"><h2>Squad <span class="small muted">${updatedNote('squads')}</span></h2><div class="row"><button class="btn on" data-squad="depth" data-team="${abbr}">Depth chart</button><button class="btn" data-squad="roster" data-team="${abbr}">Full roster</button></div></div><div id="squad">${empty('Loading…')}</div></div>
@@ -991,6 +996,40 @@ const VIEWS = { week: weekView, game: gameView, standings: standingsView, stats:
 const TAB_OF = { game: 'week', team: 'teams', player: 'stats' }, COPY = {};
 let queue = [], renderN = 0, shouldRefresh = false;
 const after = fn => queue.push(fn); // runs once the page is on screen
+// ── collapsible sections ───────────────────────────────────────────────────
+// Every heading opens and closes what sits under it. Closed ones are remembered in this browser by page type
+// and heading, so closing "Injuries" on one team page closes it on all of them. Printing always shows everything.
+let folds = new Set();
+const HEADS = '#app .panel > h2, #app .panel > .row > h2, #app > h2, #app .slot, #app > .head ~ .head h1';
+function foldBody(h) {
+  const box = h.closest('.head') || (h.parentElement.matches('.row') ? h.parentElement : h), out = [];
+  if (box !== h) out.push(...(box.matches('.head') ? box.querySelectorAll(':scope > .row, :scope > .btn') : [...box.children].filter(e => e !== h && !e.matches('.fold'))));
+  if (box.parentElement === app) { if (box.nextElementSibling) out.push(box.nextElementSibling); return out; }
+  for (let e = box.nextElementSibling; e && !e.matches('h2') && !(e.matches('.row') && e.querySelector(':scope > h2')); e = e.nextElementSibling) out.push(e);
+  return out;
+}
+function setFold(h, shut) {
+  const b = h.foldBtn; shut ? folds.add(h.foldKey) : folds.delete(h.foldKey);
+  h.classList.toggle('shut', shut); foldBody(h).forEach(e => e.classList.toggle('hid', shut));
+  b.setAttribute('aria-expanded', !shut); b.title = shut ? 'Open' : 'Collapse';
+}
+const foldHeads = () => [...document.querySelectorAll('#app .fh')];
+function foldsChanged() {
+  put('meta', { key: 'folds', value: [...folds] }).catch(() => {});
+  const b = $('#foldAll'); if (b) b.textContent = foldHeads().some(h => !h.classList.contains('shut')) ? 'Collapse all' : 'Open all';
+}
+function addFolds(view) {
+  const seen = {};
+  document.querySelectorAll(HEADS).forEach(h => {
+    const c = h.cloneNode(true); c.querySelectorAll('.small').forEach(e => e.remove());
+    const name = c.textContent.trim(), k = `${view}|${name}`; seen[k] = (seen[k] || 0) + 1; h.foldKey = seen[k] > 1 ? `${k}|${seen[k]}` : k;
+    const b = h.foldBtn = document.createElement('button'); b.className = 'fold'; b.dataset.fold = ''; b.setAttribute('aria-label', `Show ${name}`);
+    (h.parentElement.matches('.panel > .row') ? h.parentElement : h).append(b); h.classList.add('fh'); setFold(h, folds.has(h.foldKey));
+  });
+  const row = $('#app .head .row.noprint') || $('#app > .row.between > .row');
+  if (row && foldHeads().length > 1) { row.insertAdjacentHTML('beforeend', '<button class="btn" id="foldAll" data-fold-all></button>'); $('#foldAll').textContent = foldHeads().some(h => !h.classList.contains('shut')) ? 'Collapse all' : 'Open all'; }
+}
+
 async function render(keepScroll = true) {
   const [name, ...rest] = decodeURIComponent(location.hash.slice(1) || 'week').split('/'), view = VIEWS[name] ? name : 'week', n = ++renderN;
   $('#nav').innerHTML = NAV.map(([k, l]) => { const on = (TAB_OF[view] || view) === k; return `<a href="#${k}" ${on ? 'class="active" aria-current="page"' : ''}>${l}</a>`; }).join('');
@@ -999,7 +1038,7 @@ async function render(keepScroll = true) {
   queue = [];
   try {
     const v = await VIEWS[view](rest.join('/')); if (n !== renderN) return;
-    app.innerHTML = v.html; app.classList.toggle('review-print', !!v.compact); document.title = `${v.title} — Irish NFL Show`; shouldRefresh = !!v.refresh;
+    app.innerHTML = v.html; app.classList.toggle('review-print', !!v.compact); document.title = `${v.title} — Irish NFL Show`; shouldRefresh = !!v.refresh; addFolds(view);
     if (!keepScroll) window.scrollTo(0, 0);
     queue.splice(0).forEach(f => f());
   } catch (e) { console.error(e); if (n === renderN) app.innerHTML = empty('Something went wrong loading this page.') + '<p class="c"><button class="btn" data-retry>Try again</button></p>'; }
@@ -1017,12 +1056,16 @@ const set = (k, v) => SET[k] ? SET[k](v) : (UI[k] = v, render());
 
 document.addEventListener('change', e => { const d = e.target.dataset; if (d.set) set(d.set, e.target.value); });
 document.addEventListener('click', async e => {
-  const t = e.target.closest('button,a,label'); if (!e.target.closest('.search')) document.querySelectorAll('.results').forEach(r => { r.innerHTML = ''; }); if (!t) return;
+  const t = e.target.closest('button,a,label'); if (!e.target.closest('.search')) document.querySelectorAll('.results').forEach(r => { r.innerHTML = ''; });
+  const fh = t ? 'fold' in t.dataset && foldHeads().find(h => h.foldBtn === t) : !String(getSelection()) && e.target.closest('.fh');
+  if (fh) { setFold(fh, !fh.classList.contains('shut')); foldsChanged(); return; }
+  if (!t) return;
   const d = t.dataset;
   if (t.closest('#qres')) { $('#qres').innerHTML = ''; $('#q').value = ''; }
   if (t.tagName === 'BUTTON' && d.set) set(d.set, d.val);
   else if (d.sort) { const [id, i] = d.sort.split(':'), T = TABLES[id], c = T.cols[+i]; if (T.sort === +i) T.asc = !T.asc; else { T.sort = +i; T.asc = c.asc ?? !c.num; } $(`#tb-${id}`).innerHTML = tableHTML(id); $(`[data-sort="${d.sort}"]`)?.focus(); }
-  else if (d.jump) document.getElementById(d.jump)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  else if ('foldAll' in d) { const shut = foldHeads().some(h => !h.classList.contains('shut')); foldHeads().forEach(h => setFold(h, shut)); foldsChanged(); }
+  else if (d.jump) { const to = document.getElementById(d.jump); if (!to) return; foldHeads().filter(h => to.contains(h)).forEach(h => setFold(h, false)); foldsChanged(); to.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   else if (d.tsv) copy(tsv(d.tsv), 'Table copied');
   else if (d.more) { TABLES[d.more].limit = 0; $(`#tb-${d.more}`).innerHTML = tableHTML(d.more); }
   else if (d.copy) copy(COPY[d.copy]());
@@ -1057,6 +1100,7 @@ $('#theme').onclick = () => { const t = document.documentElement.dataset.theme =
 (async function start() {
   $('#year').textContent = new Date().getFullYear(); theme('blue');
   getOne('meta', 'theme').then(t => theme(t?.value === 'dark' ? 'dark' : 'blue'));
+  folds = new Set((await getOne('meta', 'folds'))?.value || []);
   try {
     const [m, t] = await Promise.all([load('meta'), load('teams')]);
     META = m; TEAMS = Object.fromEntries(t.map(x => [x.abbr, x]));
