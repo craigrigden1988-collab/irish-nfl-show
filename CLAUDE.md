@@ -18,7 +18,17 @@ Live at https://irish-nfl-show.pages.dev. Pushing to `main` deploys it (Cloudfla
 - Season = the year it starts; it flips on 1 September. The app takes season and week from `meta.json`, never from the calendar year (that broke every January).
 - Weeks 19–22 are wild card, divisional, conference, Super Bowl. ESPN's postseason week 4 is the Pro Bowl.
 
+## Reviews, Super Bowl and draft
+- `reviews_YYYY.json`: one entry per finished game, built from nflverse play-by-play (arrives overnight). Turnover counts are corrected from `team_weeks_*`. Explosive = 20+ yard pass or 10+ yard run. A finished game's page becomes the review; `#review/2026-16` is the whole week.
+- `#shows` (Show Planner), `#superbowl`, `#draft`, `#draft/NYG`, `#draft/NFC East`.
+- Draft year = `SEASON() + 1`. ESPN's draft data can't be read by a browser, so the script saves it; the workflow has extra 15-minute runs on draft nights.
+- **Every spring:** update the draft-night dates in the workflow, and `EVENTS` in `index.html` (Super Bowl and draft dates and venues). `OUR_TEAMS` in `index.html` says who supports whom.
+- `pick_trades.json` only runs to its `through` date. Show it as recorded trades, never as "who owns what".
+- The projected order uses record, then strength of schedule, and lists each team's own pick.
+
 ## Data traps
+- ESPN gives games without a set time a made-up one (`timeValid: false`): show "TBC". It also gives most IR players a stock mid-February return date: don't show it.
+- Contract expiry data was checked and is wrong for players who signed extensions, so there is no free agents list.
 - nflverse renames columns. The script checks they exist and fails that step rather than writing zeros.
 - nflverse uses LA/WAS and old franchise codes; ESPN uses LAR/WSH. Everything is converted to ESPN's.
 - `players_*.json` totals cover the whole season, including a traded player's old club. For "this team's leaders" use `teamPlayers()`.

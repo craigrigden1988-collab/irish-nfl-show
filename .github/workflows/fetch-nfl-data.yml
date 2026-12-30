@@ -6,6 +6,10 @@ on:
     - cron: '23 3,7,11,15,19,23 * 1,2,9-12 *'
     # Out of season: once a day
     - cron: '23 7 * 3-8 *'
+    # Draft nights, every 15 minutes (UTC). 2027: Thu 29 Apr to Sat 1 May, Washington DC. Update these dates each year.
+    - cron: '*/15 0-4 30 4 *'
+    - cron: '*/15 23 30 4 *'
+    - cron: '*/15 0-4,16-23 1 5 *'
   workflow_dispatch:
     inputs:
       season:

@@ -11,6 +11,7 @@
  * Tables are stored as {cols:[...], rows:[[...]]} to keep downloads small.
  */
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs';
+import { gunzipSync } from 'zlib';
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
 const CORE = 'https://site.api.espn.com/apis/v2/sports/football/nfl';
@@ -260,6 +261,135 @@ async function career() {
   save('career', { from: CAREER_START, through, stats: CAREER, cols: ['id', 'name', 'pos', 'team', 'first', 'last', 'seasons', ...CAREER, ...CAREER.flatMap(c => [`${c}_best`, `${c}_year`])], rows });
 }
 
+// ── game reviews (from play-by-play) ───────────────────────────────────────
+// Reads only the columns we need: the full file has 370+ columns and 40,000+ rows.
+function pickCSV(text, want) {
+  const out = []; let head = null, idx = null, row = [], cell = '', quoted = false;
+  const end = () => {
+    row.push(cell); cell = '';
+    if (!head) { head = row; const missing = want.filter(c => !head.includes(c)); need(!missing.length, `play-by-play: missing columns ${missing.join(', ')}`); idx = want.map(c => head.indexOf(c)); }
+    else if (row.length === head.length) out.push(Object.fromEntries(want.map((c, i) => [c, row[idx[i]]])));
+    row = [];
+  };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; } else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n') end();
+    else if (c !== '\r') cell += c;
+  }
+  if (cell || row.length) end();
+  return out;
+}
+const PBP = ['game_id', 'week', 'home_team', 'away_team', 'posteam', 'qtr', 'time', 'game_seconds_remaining', 'play_type', 'down', 'yards_gained', 'epa', 'success', 'two_point_attempt', 'qb_kneel', 'qb_spike',
+  'third_down_converted', 'third_down_failed', 'fourth_down_converted', 'fourth_down_failed', 'interception', 'fumble_lost', 'fumbled_1_team', 'fumbled_2_team', 'fumble_recovery_1_team', 'fumble_recovery_2_team', 'fixed_drive', 'fixed_drive_result', 'drive_play_count', 'drive_first_downs', 'drive_inside20',
+  'total_home_score', 'total_away_score', 'home_wp', 'home_wp_post', 'wpa', 'penalty', 'desc'];
+
+function reviewGame(plays, home, away) {
+  const n = v => v === '' || v === 'NA' ? 0 : +v, r = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
+  const other = t => t === home ? away : home, score = (p, t) => n(t === home ? p.total_home_score : p.total_away_score);
+  const last = plays[plays.length - 1];
+  // points in each quarter; 5 = overtime
+  const q = { [away]: [], [home]: [] }; let was = { [away]: 0, [home]: 0 };
+  for (let k = 1; k <= 5; k++) {
+    const inQ = plays.filter(p => Math.min(+p.qtr, 5) === k); if (!inQ.length) continue;
+    const e = inQ[inQ.length - 1];
+    for (const t of [away, home]) { q[t].push(score(e, t) - was[t]); was[t] = score(e, t); }
+  }
+  const drives = []; // consecutive plays that share a drive number
+  for (const p of plays) { if (p.fixed_drive === '' || p.fixed_drive === 'NA') continue; let d = drives[drives.length - 1]; if (!d || d.no !== p.fixed_drive) drives.push(d = { no: p.fixed_drive, plays: [] }); d.plays.push(p); }
+  // the side with the ball: kick-offs name the receiving team, so ask the scrimmage plays first
+  for (const d of drives) { const s = d.plays.find(p => ['run', 'pass', 'field_goal', 'punt', 'qb_kneel', 'qb_spike'].includes(p.play_type)) || d.plays.find(p => p.posteam); d.team = s?.posteam || ''; d.first = s || d.plays[0]; d.res = d.plays[0].fixed_drive_result; }
+  const real = plays.filter(p => (p.play_type === 'run' || p.play_type === 'pass') && p.two_point_attempt !== '1' && p.epa !== '' && p.epa !== 'NA');
+  const turnovers = [];
+  plays.forEach((p, i) => {
+    if (p.play_type === 'no_play') return;
+    // one play can hold two turnovers: an interception that is then fumbled back
+    // a fumble only counts if the other side recovered it
+    const lost = k => p.fumble_lost === '1' && p[`fumbled_${k}_team`] && p[`fumble_recovery_${k}_team`] && p[`fumbled_${k}_team`] !== p[`fumble_recovery_${k}_team`] ? p[`fumbled_${k}_team`] : '';
+    const fum = [lost(1), lost(2)].filter(Boolean); if (p.fumble_lost === '1' && !fum.length && p.fumbled_1_team) fum.push(p.fumbled_1_team);
+    for (const by of [p.interception === '1' && p.posteam, ...fum].filter(Boolean)) {
+    // points the other side scored on the play itself or on the drive that followed it
+    const to = other(by), di = drives.findIndex(d => d.plays.includes(p)), nx = di >= 0 && drives[di + 1]?.team === to ? drives[di + 1] : null;
+    const sameHalf = nx && (+nx.first.qtr <= 2) === (+p.qtr <= 2), before = i ? score(plays[i - 1], to) : 0, on = score(p, to) - before;
+    const endPlay = on ? drives[di].plays[drives[di].plays.length - 1] : sameHalf ? nx.plays[nx.plays.length - 1] : p;
+    turnovers.push({ by, pts: Math.max(0, score(endPlay, to) - before) });
+    }
+  });
+  const side = t => {
+    const mine = real.filter(p => p.posteam === t), dr = drives.filter(d => d.team === t && d.plays.some(p => ['run', 'pass', 'punt', 'field_goal'].includes(p.play_type)));
+    const unit = l => [l.length, l.length ? r(l.reduce((s, p) => s + +p.epa, 0) / l.length) : null, l.length ? Math.round(100 * l.filter(p => p.success === '1').length / l.length) : null];
+    const rz = dr.filter(d => d.plays.some(p => p.drive_inside20 === '1')), c = f => mine.filter(f).length;
+    return {
+      all: unit(mine), h1: unit(mine.filter(p => +p.qtr <= 2)), h2: unit(mine.filter(p => +p.qtr > 2)), pass: unit(mine.filter(p => p.play_type === 'pass')), run: unit(mine.filter(p => p.play_type === 'run')),
+      yds: mine.reduce((s, p) => s + n(p.yards_gained), 0), xp: c(p => p.play_type === 'pass' && n(p.yards_gained) >= 20), xr: c(p => p.play_type === 'run' && n(p.yards_gained) >= 10),
+      d3: [c(p => p.third_down_converted === '1'), c(p => p.third_down_converted === '1' || p.third_down_failed === '1')], d4: [c(p => p.fourth_down_converted === '1'), c(p => p.fourth_down_converted === '1' || p.fourth_down_failed === '1')],
+      drives: dr.length, tao: dr.filter(d => d.res === 'Punt' && n(d.first.drive_first_downs) === 0 && n(d.first.drive_play_count) <= 3).length, rz: [rz.filter(d => d.res === 'Touchdown').length, rz.length],
+      to: turnovers.filter(x => x.by === t).length, pot: turnovers.filter(x => x.by !== t).reduce((s, x) => s + x.pts, 0),
+    };
+  };
+  const tidy = d => d.replace(/^\([\d:]+\)\s*/, '').replace(/\s*\([^()]*\)\.?$/, '.').replace(/^\((Shotgun|No Huddle|No Huddle, Shotgun)\)\s*/, '').replace(/\d+-(?=[A-Z])/g, '').replace(/\s*\[[^\]]*\]/g, '')
+    .replace(/\s*\*\* Injury Update:.*$/, '').replace(/, Center-[^,]+, Holder-[^,.]+(\.[^,.]+)?\.?/, '.').replace(/ Penalty on [^.]*?, declined\./, '').replace(/ [A-Z]{2,3}-[A-Z]\.[^.]*? was injured during the play\./, '').replace(/\bWAS\b/g, 'WSH').replace(/\bLA (?=\d)/g, 'LAR ').slice(0, 220);
+  const swing = plays.filter(p => p.wpa !== '' && p.wpa !== 'NA' && !['', 'no_play', 'NA'].includes(p.play_type)).sort((a, b) => Math.abs(b.wpa) - Math.abs(a.wpa)).slice(0, 6);
+  const big = swing.map(p => { const gain = p.posteam === home ? +p.wpa : -p.wpa; return { q: +p.qtr, t: p.time, team: team(gain > 0 ? home : away), w: Math.round(Math.abs(p.wpa) * 100), d: tidy(p.desc), s: [n(p.total_away_score), n(p.total_home_score)] }; });
+  const scores = []; let pa = 0, ph = 0;
+  for (const p of plays) { const a = n(p.total_away_score), h = n(p.total_home_score); if (a === pa && h === ph) continue; const who = a > pa ? away : home, pts = a > pa ? a - pa : h - ph; const l = scores[scores.length - 1];
+    if (pts <= 2 && l && l.team === team(who) && l.pts === 6) { l.pts += pts; l.s = [a, h]; } else scores.push({ q: +p.qtr, t: p.time, team: team(who), pts, d: tidy(p.desc), s: [a, h] }); pa = a; ph = h; }
+  // win probability for the home side, about one point a minute: [seconds played, %]
+  const wp = []; let mark = -99; const len = plays.some(p => +p.qtr > 4) ? 4200 : 3600;
+  for (const p of plays) { if (p.home_wp === '' || p.home_wp === 'NA') continue; const s = +p.qtr > 4 ? 3600 + Math.max(0, 600 - n(p.game_seconds_remaining)) : 3600 - n(p.game_seconds_remaining); if (s - mark >= 50) { wp.push([s, Math.round(p.home_wp * 100)]); mark = s; } }
+  const hs = score(last, home), as = score(last, away); wp.push([Math.max(len === 3600 ? 3600 : mark + 1, mark + 1), hs > as ? 100 : hs < as ? 0 : 50]);
+  return { as, hs, q: [q[away], q[home]], a: side(away), h: side(home), big, scores, wp };
+}
+async function reviews(season) {
+  const ids = Object.fromEntries(parseCSV(await get(GAMES_CSV, 'text')).filter(g => +g.season === season && g.espn && g.home_score !== '' && g.home_score !== 'NA').map(g => [g.game_id, g]));
+  const plays = pickCSV(gunzipSync(Buffer.from(await get(`${NFLVERSE}/pbp/play_by_play_${season}.csv.gz`, 'arrayBuffer'))).toString('utf8'), PBP), by = {};
+  for (const p of plays) (by[p.game_id] ||= []).push(p);
+  // the official team stats settle the rare fumble that play-by-play leaves unclear
+  const tw = JSON.parse(readFileSync(path(`team_weeks_${season}`), 'utf8')), ix = Object.fromEntries(tw.cols.map((c, i) => [c, i])), official = {};
+  tw.rows.forEach(r => { official[`${r[ix.week]}|${r[ix.team]}`] = r[ix.passing_interceptions] + r[ix.fumbles_lost_total]; });
+  const out = {}; let bad = 0, fixed = 0;
+  for (const [id, list] of Object.entries(by)) {
+    const g = ids[id]; if (!g) continue;
+    const x = reviewGame(list, list[0].home_team, list[0].away_team);
+    if (x.hs !== +g.home_score || x.as !== +g.away_score) { bad++; console.warn(`     review skipped, score doesn't match: ${id} ${x.as}-${x.hs} v ${g.away_score}-${g.home_score}`); continue; }
+    for (const [k, t] of [['a', g.away_team], ['h', g.home_team]]) { const n = official[`${g.week}|${team(t)}`]; if (n != null && n !== x[k].to) { x[k].to = n; fixed++; } }
+    delete x.hs; delete x.as; out[g.espn] = x;
+  }
+  need(Object.keys(out).length && bad <= 3, `${bad} games didn't match their final score`);
+  if (fixed) console.log(`     ${fixed} turnover counts taken from the official stats`);
+  save(`reviews_${season}`, out);
+}
+
+// ── draft ──────────────────────────────────────────────────────────────────
+// ESPN doesn't let browsers read its draft feed, so results are saved here. On draft nights the workflow runs every 15 minutes.
+async function draft(year) {
+  const d = await get(`${SITE}/draft?season=${year}`); need(d.year === year, `draft returned ${d.year}`);
+  const abbr = Object.fromEntries((d.teams || []).map(t => [t.id, t.abbreviation])), pos = Object.fromEntries((d.positions || []).map(p => [p.id, p.abbreviation]));
+  const at = (p, k) => { const v = p.athlete?.attributes?.find(a => a.name === k)?.displayValue; return v == null || v === '' || !Number.isFinite(+v) ? null : +v; };
+  save(`draft_${year}`, { year, state: d.status?.state || 'pre', round: d.status?.round || 1,
+    needs: Object.fromEntries((d.teams || []).filter(t => t.needs?.length).map(t => [t.abbreviation, t.needs.map(x => [pos[x.positionId] || '', x.met ? 1 : 0])])),
+    picks: (d.picks || []).map(p => ({ n: p.overall, r: p.round, team: abbr[p.teamId] || '', name: p.athlete?.displayName || '', pos: pos[p.athlete?.position?.id] || '', college: p.athlete?.team?.location || '', rank: at(p, 'overall'), prank: at(p, 'rank'), grade: at(p, 'grade'), trade: p.traded ? 1 : 0, note: p.tradeNote || '' })) });
+}
+async function draftHistory() {
+  const rows = parseCSV(await get(`${NFLVERSE}/draft_picks/draft_picks.csv`, 'text'));
+  needCols(rows, ['season', 'round', 'pick', 'team', 'gsis_id', 'pfr_player_name', 'position', 'college', 'games', 'probowls'], 'draft_picks.csv');
+  const PFR = { GNB: 'GB', KAN: 'KC', NWE: 'NE', NOR: 'NO', SFO: 'SF', TAM: 'TB', LVR: 'LV', RAM: 'LAR', LAR: 'LAR', SDG: 'LAC', RAI: 'LV', PHO: 'ARI', HTX: 'HOU', CLT: 'IND', RAV: 'BAL', OTI: 'TEN', CRD: 'ARI' };
+  save('draft_history', { cols: ['year', 'r', 'n', 'team', 'id', 'name', 'pos', 'college', 'games', 'pb'],
+    rows: rows.filter(r => +r.season >= 2010).map(r => [num(r.season), num(r.round), num(r.pick), PFR[r.team] || team(r.team), r.gsis_id, r.pfr_player_name, r.position, r.college, num(r.games), num(r.probowls)]) });
+}
+// Recorded trades of next year's picks. Kept as trades, not turned into "who owns what": conditions and swaps make that unreliable.
+async function pickTrades(year) {
+  const rows = parseCSV(await get(`${NFLVERSE}/trades/trades.csv`, 'text')); needCols(rows, ['trade_date', 'gave', 'received', 'pick_season', 'pick_round'], 'trades.csv');
+  save('pick_trades', { year, through: rows.map(r => r.trade_date).sort().pop(), rows: rows.filter(r => +r.pick_season === year).map(r => ({ date: r.trade_date, from: team(r.gave), to: team(r.received), r: num(r.pick_round), cond: r.conditional === '1' ? 1 : 0 })) });
+}
+async function combine(year) {
+  const rows = parseCSV(await get(`${NFLVERSE}/combine/combine.csv`, 'text')); needCols(rows, ['season', 'player_name', 'pos', 'school', 'ht', 'wt', 'forty', 'bench', 'vertical', 'broad_jump', 'cone', 'shuttle'], 'combine.csv');
+  const mine = rows.filter(r => +r.season === year); if (!mine.length) return console.log(`  –  no ${year} combine results yet`);
+  save(`combine_${year}`, { cols: ['name', 'pos', 'school', 'ht', 'wt', 'forty', 'bench', 'vert', 'broad', 'cone', 'shuttle'], rows: mine.map(r => [r.player_name, r.pos, r.school, r.ht, ...['wt', 'forty', 'bench', 'vertical', 'broad_jump', 'cone', 'shuttle'].map(k => numOrNull(r[k]))]) });
+}
+
 // ── run ────────────────────────────────────────────────────────────────────
 async function main() {
   console.log(`🏈  Irish NFL Show data — season ${SEASON} — ${NOW}`);
@@ -282,11 +412,18 @@ async function main() {
   await step('player weeks', () => playerWeeks(SEASON));
   await step('team weeks', () => teamWeeks(SEASON));
   await step('bios', bios);
+  await step('reviews', () => reviews(SEASON));
+  await step('draft', () => draft(SEASON + 1));
+  await step('draft history', draftHistory);
+  await step('pick trades', () => pickTrades(SEASON + 1));
+  await step('combine', () => combine(SEASON + 1));
   // last season is finished: fetch each file once, then leave it alone
   const prev = SEASON - 1;
-  for (const [file, fn] of [['schedule', schedule], ['standings', standings], ['players', players], ['player_weeks', playerWeeks], ['team_weeks', teamWeeks]]) {
+  for (const [file, fn] of [['schedule', schedule], ['standings', standings], ['players', players], ['player_weeks', playerWeeks], ['team_weeks', teamWeeks], ['reviews', reviews]]) {
     if (!existsSync(path(`${file}_${prev}`))) await step(`${file} ${prev}`, () => fn(prev));
   }
+  if (!existsSync(path(`draft_${SEASON}`))) await step(`draft ${SEASON}`, () => draft(SEASON));
+  if (!existsSync(path(`combine_${SEASON}`))) await step(`combine ${SEASON}`, () => combine(SEASON));
   await step('career', career);
 
   writeFileSync('data/meta.json', JSON.stringify({ generated_at: NOW, season: SEASON, current_week: current, updated, failures }));

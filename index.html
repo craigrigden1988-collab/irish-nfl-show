@@ -28,6 +28,12 @@ button,select,input,textarea{font:inherit;color:inherit}
 .ticker-track a{font-size:13px;margin-right:34px}.ticker-track b{color:#F2F4EF}
 @keyframes scroll{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.ticker{overflow-x:auto}}
+.nav-gap{flex:none;width:1px;background:var(--line);margin:10px 8px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px 12px;align-items:start}span+.wx:not(:empty)::before{content:' · '}.days>.many{grid-column:1/-1}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart .tip{position:absolute;top:0;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;white-space:nowrap;pointer-events:none;display:none}
+.vs td:first-child,.vs th:first-child{width:32%}.vs td:last-child,.vs th:last-child{width:32%;text-align:right}.vs .c{text-align:center}
+[id^=s-]{scroll-margin-top:60px}
+.steps{margin:0;padding-left:18px}.steps li{padding:4px 0}.steps a{color:var(--orange);text-decoration:underline;text-underline-offset:2px}
 /* header */
 header{padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-bottom:3px solid;border-image:linear-gradient(90deg,#169B62 33.3%,#FFF 33.3% 66.6%,#FF883E 66.6%) 1}
 .logo{font:700 21px 'Oswald',sans-serif;letter-spacing:.8px;display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -51,7 +57,7 @@ main{padding:20px 24px;max-width:1440px;margin:0 auto;min-height:60vh}
 .team-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 @media(max-width:1000px){.main-side,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.team-grid{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:560px){.team-grid{grid-template-columns:repeat(2,1fr)}main{padding:14px 12px}header{padding:12px}nav{padding:0 6px}}
+@media(max-width:560px){.team-grid{grid-template-columns:repeat(2,1fr)}main{padding:14px 12px}header{padding:10px 12px;gap:10px}.logo{flex:1}#clock{display:none}.search{order:3;flex-basis:100%}nav{padding:0 6px}}
 .slot{font:600 15px 'Oswald',sans-serif;color:var(--orange);margin:20px 0 8px;letter-spacing:.3px}.slot:first-child{margin-top:0}
 .card,.tile{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .tile .v{font:700 22px/1.2 'Oswald',sans-serif}.tile .l{color:var(--muted);font-size:12px}
@@ -90,7 +96,10 @@ footer{text-align:center;padding:24px 16px 32px;margin-top:24px;border-top:1px s
 @media print{
   :root,[data-theme]{--bg:#FFF;--panel:#FFF;--panel2:#FFF;--line:#BBB;--text:#000;--muted:#444;--orange:#000;--green:#000;--red:#000;--good:none;--bad:none}
   .ticker,header,nav,footer,.noprint{display:none!important}main{padding:0;max-width:none}.panel{break-inside:avoid;padding:8px;margin-bottom:8px}body{font-size:11px}
+  .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.main-side{grid-template-columns:minmax(0,1fr)}a{color:inherit}
+  .review-print{font-size:8.5px;line-height:1.3}.review-print td,.review-print th{padding:1.5px 4px;font-size:8.5px}.review-print .points li{padding:2px 0}.review-print .points .k{width:52px;font-size:8px}.review-print .small{font-size:7.5px}.review-print h2{font-size:12px;margin:0 0 3px!important}.review-print .panel{padding:5px;margin-bottom:5px}.review-print p{margin:3px 0}.review-print table{margin-bottom:4px!important}.review-print .hero{gap:6px;padding:4px}.review-print{zoom:.86}.review-print #s-plays .panel:first-child li:nth-child(n+5){display:none}.review-print .chart{width:78%}.review-print #s-plays,.review-print #s-box{font-size:7.5px}.review-print #s-box td,.review-print #s-box th{padding:.5px 4px;font-size:7.5px}.review-print #s-plays .points li{padding:1px 0}.review-print img.logo-img{max-width:16px;max-height:16px}.review-print .hero img.logo-img{max-width:none;max-height:none;width:30px;height:30px}.review-print .hero h1{font-size:14px}.review-print .hero .big{font-size:22px}
 }
+@page{size:A4;margin:9mm}
 </style>
 </head>
 <body>
@@ -127,8 +136,10 @@ const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const TZ = 'Europe/Dublin';
 const dt = (d, o) => new Date(d).toLocaleString('en-IE', { timeZone: TZ, ...o });
 const dayTime = d => dt(d, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+const when = g => g.tbd ? 'Date and time TBC' : dayTime(g.date);
 const shortDate = d => dt(d, { day: 'numeric', month: 'short' });
-const logo = (a, s = 20) => a && a !== 'TBD' ? `<img class="logo-img" loading="lazy" src="https://a.espncdn.com/i/teamlogos/nfl/500/${esc(a.toLowerCase())}.png" alt="" width="${s}" height="${s}" onerror="this.style.visibility='hidden'">` : '';
+const logoSet = () => document.documentElement.dataset.theme === 'light' ? '500' : '500-dark'; // some logos vanish on a dark page
+const logo = (a, s = 20) => a && a !== 'TBD' ? `<img class="logo-img" loading="lazy" src="https://a.espncdn.com/i/teamlogos/nfl/${logoSet()}/${esc(a.toLowerCase())}.png" alt="" width="${s}" height="${s}" onerror="this.style.visibility='hidden'">` : '';
 const weekName = w => w <= 18 ? `Week ${w}` : { 19: 'Wild Card', 20: 'Divisional', 21: 'Conference Championships', 22: 'Super Bowl' }[w];
 const warn = t => `<div class="warn">${t}</div>`;
 const empty = t => `<div class="empty">${t}</div>`;
@@ -166,7 +177,8 @@ function toGame(ev, week) {
       rec: t.records?.find(r => r.type === 'total')?.summary || '' };
   };
   const line = x => { const n = parseFloat(String(x ?? '').replace(/^[ou]/i, '')); return Number.isFinite(n) ? n : null; };
-  return { id: ev.id, week, date: ev.date, state: st.state, detail: st.shortDetail, status: st.description, away: side('away'), home: side('home'),
+  return { id: ev.id, week, date: ev.date, state: st.state, detail: st.shortDetail, status: st.description, tbd: c.timeValid === false && st.state === 'pre', // ESPN fills in a made-up time until one is set
+    away: side('away'), home: side('home'),
     venue: c.venue?.fullName || '', city: c.venue?.address?.city || '', country: c.venue?.address?.country || '', indoor: !!c.venue?.indoor, neutral: !!c.neutralSite,
     tv: (c.broadcasts || []).flatMap(b => b.names || []).join(', '), note: c.notes?.[0]?.headline || '', weather: ev.weather,
     line: o?.details || '', spread: o?.spread ?? null, total: o?.overUnder ?? null, // spread from the home side: negative = home favoured
@@ -231,7 +243,7 @@ const CATS = {
   passing: { label: 'Passing', by: 'py', cols: ['g', 'cmp', 'att', 'pct', 'py', 'ypa', 'ptd', 'int', 'rtg', 'sk', 'pepa'] },
   rushing: { label: 'Rushing', by: 'ry', cols: ['g', 'car', 'ry', 'rtd', 'ypc', 'ryg', 'r1', 'fum'] },
   receiving: { label: 'Receiving', by: 'rcy', cols: ['g', 'tgt', 'rec', 'rcy', 'rctd', 'ypr', 'rcyg', 'yac', 'air'] },
-  defense: { label: 'Defense', by: 'tkl', cols: ['g', 'tkl', 'solo', 'sacks', 'tfl', 'qbh', 'ff', 'dint', 'pd'] },
+  defense: { label: 'Defence', by: 'tkl', cols: ['g', 'tkl', 'solo', 'sacks', 'tfl', 'qbh', 'ff', 'dint', 'pd'] },
   scoring: { label: 'Scoring', by: 'td', cols: ['g', 'td', 'rtdS', 'rctdS', 'sttd', 'dtd', 'ptdS'] },
 };
 const HIDE_IN_RANGE = ['fum', 'r1', 'yac', 'air', 'qbh']; // not in the weekly file
@@ -304,7 +316,9 @@ async function betting(season, abbr) {
 async function meetings(a, b, n = 5, before) {
   return (await load('games')).filter(g => (g.home === a && g.away === b) || (g.home === b && g.away === a)).filter(g => !before || g.date < before.slice(0, 10)).sort((x, y) => y.date.localeCompare(x.date)).slice(0, n);
 }
-const injNote = i => [i.type, i.ret ? `est. return ${shortDate(i.ret)}` : ''].filter(Boolean).join(' · ');
+// ESPN gives season-ending injuries a stock mid-February date; that isn't an estimate, so it's left out
+const realReturn = i => i.ret && !(i.status === 'Injured Reserve' && i.ret >= `${SEASON() + 1}-02-10`);
+const injNote = i => [i.type, realReturn(i) ? `est. return ${shortDate(i.ret)}` : ''].filter(Boolean).join(' · ');
 const INJ_ORDER = ['Out', 'Doubtful', 'Questionable', 'Injured Reserve'];
 const injRank = s => { const i = INJ_ORDER.indexOf(s); return i < 0 ? 9 : i; };
 const injTag = s => `<span class="tag ${/out|reserve|suspen|doubt/i.test(s) ? 'red' : 'orange'}">${esc(s === 'Injured Reserve' ? 'IR' : s)}</span>`;
@@ -371,6 +385,9 @@ async function talkingPoints(g) {
       const p = topBy(mine, k, 1)[0], i = p && out.find(x => norm(x.name) === norm(p.name));
       if (i) add(90, 'Missing', `${poss(nm(t))} ${what} ${p.name} (${auto(PCOL[k][1](p))} ${unit}) is ${i.status === 'Injured Reserve' ? 'on IR' : i.status.toLowerCase()}${i.type ? ` (${i.type.toLowerCase()})` : ''}.`);
     }
+    // a starting quarterback who got hurt early won't be the leading passer any more
+    const lead = topBy(mine, 'att', 1)[0];
+    for (const p of mine.filter(p => p.pos === 'QB' && p.id !== lead?.id && p.attempts >= 60)) { const i = out.find(x => norm(x.name) === norm(p.name)); if (i) add(92, 'Missing', `${nm(t)} quarterback ${p.name} (${plural(p.games, 'game')} this season) is ${i.status === 'Injured Reserve' ? 'on IR' : i.status.toLowerCase()}${i.type ? ` (${i.type.toLowerCase()})` : ''}.`); }
     for (const [k, unit] of [['py', 'passing yards'], ['ptd', 'passing TDs'], ['ry', 'rushing yards'], ['rcy', 'receiving yards'], ['rec', 'receptions'], ['td', 'touchdowns'], ['sacks', 'sacks'], ['dint', 'interceptions']]) {
       const [l, second] = topBy(players, k, 2); if (l?.team === t && second && PCOL[k][1](second) < PCOL[k][1](l)) add(68, 'League best', `${l.name} (${nm(t)}) leads the NFL with ${auto(PCOL[k][1](l))} ${unit}.`);
     }
@@ -490,13 +507,13 @@ const ALL_TIME_RECORDS = [
 ];
 // ═══ PAGES ════════════════════════════════════════════════════════════════
 // Each page is a function of the URL hash (#game/401…, #team/KC) and returns HTML. Links can be shared.
-const NAV = [['week', 'This Week'], ['standings', 'Standings'], ['stats', 'Player Stats'], ['teamstats', 'Team Stats'], ['injuries', 'Injuries'], ['milestones', 'Milestones'], ['teams', 'Teams'], ['compare', 'Compare'], ['records', 'Records'], ['news', 'News'], ['notes', 'Show Notes']];
-const UI = { statCat: 'passing', statTeam: '', statPos: '', from: 1, to: 18, form: 0, injTeam: '', injStatus: '', newsTeam: '', standView: 'division', recView: 'records', carStat: 'passing_yards' };
+const NAV = [['week', 'This Week'], ['shows', 'Show Planner'], ['review', 'Week Review'], ['superbowl', 'Super Bowl'], ['draft', 'Draft'], ['standings', 'Standings'], ['stats', 'Player Stats'], ['teamstats', 'Team Stats'], ['injuries', 'Injuries'], ['milestones', 'Milestones'], ['teams', 'Teams'], ['compare', 'Compare'], ['records', 'Records'], ['news', 'News'], ['notes', 'Show Notes']];
+const UI = { statCat: 'passing', statTeam: '', statPos: '', from: 1, to: 18, form: 0, injTeam: '', injStatus: 'week', draftTab: 'order', newsTeam: '', standView: 'division', recView: 'records', carStat: 'passing_yards' };
 const updatedNote = f => META.updated?.[f] ? `Updated ${dayTime(META.updated[f])}` : '';
 const head = (title, sub, right = '') => `<div class="head"><div><h1>${title}</h1>${sub ? `<div class="muted">${sub}</div>` : ''}</div><div class="row noprint">${right}</div></div>`;
 
 function lineText(g) { return [g.line && (g.line === 'EVEN' ? 'Pick’em' : g.line), g.total != null && `O/U ${g.total}`].filter(Boolean).join(' · '); }
-const wxSlot = g => g.state === 'pre' && !g.indoor ? `<span data-wx="${g.id}"></span>` : g.indoor ? '<span class="muted">Indoors</span>' : '';
+const wxSlot = g => g.state === 'pre' && !g.indoor ? `<span class="wx" data-wx="${g.id}"></span>` : g.indoor ? '<span class="wx muted">Indoors</span>' : '';
 
 const PERF = { passingYards: 'Pass', rushingYards: 'Rush', receivingYards: 'Rec' };
 function gameCard(g, x) {
@@ -505,10 +522,10 @@ function gameCard(g, x) {
   const row = t => `<div class="t ${g.state === 'post' && !t.win && g[t === g.home ? 'away' : 'home'].win ? 'lose' : ''}">${logo(t.abbr, 26)}<a href="#team/${esc(t.abbr)}">${esc(t.short)}</a><span class="rec">${esc(t.rec)}</span><span class="s">${pre ? '' : t.score}</span></div>`;
   const out = t => (x.inj[t] || []).filter(i => /^(out|doubtful|questionable)$/i.test(i.status)).length;
   return `<div class="card game">
-    <div class="row between"><span class="small ${liveNow ? 'red' : 'muted'}">${liveNow ? '● LIVE ' : ''}${pre ? `<b style="color:var(--text);font-size:15px">${dt(g.date, { hour: '2-digit', minute: '2-digit', hour12: false })}</b>${g.tv ? ` · ${esc(g.tv)}` : ''}` : esc(g.detail)}</span>
+    <div class="row between"><span class="small ${liveNow ? 'red' : 'muted'}">${liveNow ? '● LIVE ' : ''}${pre ? `<b style="color:var(--text);font-size:15px">${g.tbd ? 'Time TBC' : dt(g.date, { hour: '2-digit', minute: '2-digit', hour12: false })}</b>${g.tv ? ` · ${esc(g.tv)}` : ''}` : esc(g.detail)}</span>
       <button class="pin ${pinned ? 'on' : ''}" data-pin="${g.id}" data-label="${esc(label)}" aria-pressed="${pinned}" aria-label="Pin ${esc(label)} for the show" title="Pin for the show">${pinned ? '★' : '☆'}</button></div>
     ${row(g.away)}${row(g.home)}
-    <div class="small">${pre ? [lineText(g), wxSlot(g)].filter(Boolean).join(' · ') : g.leaders.filter(l => PERF[l.cat]).map(l => `<div><span class="muted">${PERF[l.cat]}</span> ${esc(l.who)} <span class="muted">${esc(l.val)}</span></div>`).join('')}</div>
+    <div class="small">${pre ? (lineText(g) ? `<span>${lineText(g)}</span>` : '') + wxSlot(g) : g.leaders.filter(l => PERF[l.cat]).map(l => `<div><span class="muted">${PERF[l.cat]}</span> ${esc(l.who)} <span class="muted">${esc(l.val)}</span></div>`).join('')}</div>
     ${pre && real ? `<div class="small muted">Out, doubtful or questionable: ${esc(g.away.abbr)} ${out(g.away.abbr)}, ${esc(g.home.abbr)} ${out(g.home.abbr)}</div>` : ''}
     ${x.angles[g.id] ? `<div class="angle">${esc(x.angles[g.id])}</div>` : ''}
     ${real ? `<div class="row" style="margin-top:auto;padding-top:4px"><a class="btn" href="#game/${g.id}">${pre ? 'Prep sheet' : 'Game page'}</a>${x.notes.has(g.id) ? '<span class="small muted">Has notes</span>' : ''}</div>` : ''}
@@ -525,7 +542,7 @@ async function weekView(arg) {
   const x = { pins: new Set(pins.map(p => p.game_id)), notes: new Set(notes.filter(n => n.text?.trim()).map(n => n.game_id)), inj, angles };
   const card = g => gameCard(g, x), pinned = games.filter(g => x.pins.has(g.id)), rest = games.filter(g => !x.pins.has(g.id));
   const slots = {};
-  rest.forEach(g => { (slots[dt(g.date, { weekday: 'long', day: 'numeric', month: 'long' })] ||= []).push(g); });
+  rest.forEach(g => { (slots[g.tbd ? 'Date and time to be confirmed' : dt(g.date, { weekday: 'long', day: 'numeric', month: 'long' })] ||= []).push(g); });
   const playing = new Set(games.flatMap(g => [g.home.abbr, g.away.abbr])), byes = week <= 18 && games.length ? Object.keys(TEAMS).filter(t => !playing.has(t)) : [];
   // most recent week that has player stats, up to the one on screen
   const lastWeek = Math.max(0, ...pw.filter(r => r.week <= week).map(r => r.week));
@@ -534,11 +551,11 @@ async function weekView(arg) {
   const seasons = seasonOpts(), wk = [...Array(22)].map((_, i) => [i + 1, weekName(i + 1)]);
   after(() => games.filter(g => g.state === 'pre' && !g.indoor).forEach(weather));
   return { title: weekName(week), refresh: games.some(g => g.state === 'in') || (isNow && games.some(g => g.state === 'pre' && new Date(g.date) - Date.now() < 9e5)), html:
-    head(`${weekName(week)}${isNow ? '' : `, ${season}`}`, 'Irish times, US broadcasters.', `${select('weekSeason', seasons, season, 'Season')}${select('week', wk, week, 'Week')}${isNow ? '' : '<a class="btn" href="#week">Back to this week</a>'}`)
+    head(`${weekName(week)}${isNow ? '' : `, ${season}`}`, 'Irish times, US broadcasters.', `${select('weekSeason', seasons, season, 'Season')}${select('week', wk, week, 'Week')}${isNow ? '' : '<a class="btn" href="#week">Back to this week</a>'}${games.some(g => g.state === 'post') ? `<a class="btn" href="#review/${season}-${week}">Week review</a>` : ''}`)
     + (games.offline ? warn(`Live scores aren't reachable right now. Showing the copy saved ${esc(dayTime(META.updated[`schedule_${season}`] || META.generated_at))}.`) : '')
     + `<div class="main-side"><div>
       ${pinned.length ? `<div class="slot">★ Pinned for the show</div><div class="cards">${pinned.map(card).join('')}</div>` : ''}
-      ${Object.entries(slots).map(([k, v]) => `<div class="slot">${esc(k)}</div><div class="cards">${v.map(card).join('')}</div>`).join('') || (pinned.length ? '' : empty(week > 18 ? 'These matchups aren’t set yet.' : 'No games found for this week.'))}
+      ${Object.keys(slots).length ? `<div class="days">${Object.entries(slots).map(([k, v]) => `<div class="${v.length > 1 ? 'many' : ''}"><div class="slot">${esc(k)}</div><div class="cards">${v.map(card).join('')}</div></div>`).join('')}</div>` : ''}${Object.keys(slots).length ? '' : pinned.length ? '' : empty(week > 18 ? 'These matchups aren’t set yet.' : 'No games found for this week.')}
       ${byes.length ? `<p class="muted">On a bye: ${byes.map(t => `<a href="#team/${t}">${logo(t, 18)} ${esc(TEAMS[t].short)}</a>`).join(', ')}</p>` : ''}
     </div><aside>
       ${lastWeek ? `<div class="panel"><h2>${weekName(lastWeek)} top performers</h2>
@@ -553,6 +570,7 @@ async function weather(g) {
   const el = document.querySelector(`[data-wx="${g.id}"]`); if (!el) return;
   const show = (c, f, extra) => { el.textContent = `${c}°C (${f}°F)${extra}`; };
   const home = STADIUM[g.home.abbr];
+  if (g.tbd) return;
   if (home && !g.neutral && new Date(g.date) - Date.now() < 15 * 864e5) {
     try {
       const day = g.date.slice(0, 10), key = `wx${home}${day}`;
@@ -586,32 +604,234 @@ async function gameView(id) {
   if (A === 'TBD' || H === 'TBD') return { title: 'Game', html: empty('The teams for this game aren’t set yet.') };
   const [stats, sp, inj, info, meet, ba, bh, note, pins, news, pw, bio, pts] = await Promise.all([teamStats(season), seasonPlayers(season), tryLoad('injuries', {}), tryLoad(`game_info_${season}`, {}), meetings(A, H, 5, g.date), betting(season, A), betting(season, H), getOne('notes', id), getOne('pinned', id), tryLoad('news', []),
     tryLoad(`player_weeks_${season}`, []), tryLoad('bios', []), pre ? talkingPoints(g) : []]);
+  const rv = g.state === 'post' ? (await tryLoad(`reviews_${season}`, {}))[id] : null, line = (await load('games')).find(x => x.season === season && x.week === g.week && x.home === H && x.away === A), rp = rv ? reviewPoints(g, rv, line) : [];
   const i = info[id], label = `${g.away.short} at ${g.home.short}`, squad = { [A]: await teamPlayers(sp.season, A), [H]: await teamPlayers(sp.season, H) }, of = t => squad[t];
   const names = Object.fromEntries([...bio, ...sp.players].map(p => [p.id, p])), box = pre ? [] : aggregate(pw.filter(r => r.week === g.week && (r.team === A || r.team === H)), names);
-  const facts = [['Kick-off', `${dayTime(g.date)} Irish time`], ['Venue', [g.venue, g.city].filter(Boolean).join(', ')], g.tv && ['US TV', g.tv], pre && lineText(g) && ['Line', lineText(g) + (g.openSpread != null && g.openSpread !== g.spread ? ` (opened ${g.openSpread === 0 ? 'pick’em' : `${g.openSpread < 0 ? H : A} -${Math.abs(g.openSpread)}`})` : '')],
+  const facts = [['Kick-off', g.tbd ? 'Date and time to be confirmed' : `${dayTime(g.date)} Irish time`], ['Venue', [g.venue, g.city].filter(Boolean).join(', ')], g.tv && ['US TV', g.tv], pre && lineText(g) && ['Line', lineText(g) + (g.openSpread != null && g.openSpread !== g.spread ? ` (opened ${g.openSpread === 0 ? 'pick’em' : `${g.openSpread < 0 ? H : A} -${Math.abs(g.openSpread)}`})` : '')],
     pre && !g.indoor && ['Weather', `<span data-wx="${g.id}">–</span>`, 1], g.indoor && ['Weather', 'Indoors'], cur && ['Against the spread', `${A} ${ba.atsText}, ${H} ${bh.atsText}`], cur && ['Over/under', `${A} ${ba.ouText}, ${H} ${bh.ouText}`],
     i && ['Days’ rest', `${A} ${i.ar}, ${H} ${i.hr}`], i?.ac && ['Coaches', `${i.ac}, ${i.hc}`], i?.ref && ['Referee', i.ref]].filter(Boolean);
-  const related = news.filter(n => n.teams.includes(A) || n.teams.includes(H)).slice(0, 6);
-  COPY.game = () => [`${label.toUpperCase()} – ${weekName(g.week)}`, ...facts.filter(x => !x[2]).map(([k, v]) => `${k}: ${v}`), '', ...(pts.length ? ['TALKING POINTS', ...pts.map(p => `• ${p.t}`), ''] : []),
+  const related = news.filter(n => n.teams.length <= 4 && (n.teams.includes(A) || n.teams.includes(H))).slice(0, 6);
+  COPY.game = () => [`${label.toUpperCase()} – ${weekName(g.week)}`, ...facts.filter(x => !x[2]).map(([k, v]) => `${k}: ${v}`), '', ...(pts.length ? ['TALKING POINTS', ...pts.map(p => `• ${p.t}`), ''] : []), ...(rv ? [reviewText(g, rv, rp, box), ''] : []),
     ...[[g.away, A], [g.home, H]].flatMap(([t, a]) => [`${t.name.toUpperCase()} (${t.rec})`, ...starLines(of(a)).map(([l, p, fn]) => `${l}: ${p.name}, ${fn(p)}`), ...(pre ? [`Injuries: ${(inj[a] || []).filter(x => x.status !== 'Injured Reserve').map(x => `${x.name} (${x.status.toLowerCase()})`).join(', ') || 'none listed'}`] : []), '']),
     'LAST MEETINGS', ...meet.map(m => `${m.date}: ${m.away} ${m.as}, ${m.home} ${m.hs}`), ...(document.querySelector(`[data-note="${id}"]`)?.value.trim() ? ['', 'NOTES', document.querySelector(`[data-note="${id}"]`).value.trim()] : [])].join('\n');
-  after(() => pre && !g.indoor && weather(g));
+  after(() => { if (pre && !g.indoor) weather(g); if (rv) wpHover(); });
   const teamHead = t => `<div>${logo(t.abbr, 72)}<h1><a href="#team/${t.abbr}">${esc(t.name)}</a></h1><div class="muted">${esc(t.rec)}</div></div>`;
-  return { title: label, refresh: g.state === 'in', html: `
+  return { title: label, compact: !!rv, refresh: g.state === 'in', html: `
     <div class="row between noprint" style="margin-bottom:12px"><a class="btn" href="#week${season === SEASON() && g.week === META.current_week ? '' : `/${season}-${g.week}`}">‹ ${weekName(g.week)}</a>
       <div class="row"><button class="btn ${pins ? 'on' : ''}" data-pin="${id}" data-label="${esc(label)}" aria-pressed="${!!pins}">${pins ? '★ Pinned' : '☆ Pin for the show'}</button><button class="btn" data-copy="game">Copy as text</button><button class="btn" data-print>Print</button></div></div>
     <div class="panel"><div class="hero">${teamHead(g.away)}<div>${pre ? '<div class="big">at</div>' : `<div class="big nowrap">${g.away.score} – ${g.home.score}</div>`}<div class="${g.state === 'in' ? 'red' : 'muted'}" style="margin-top:6px">${pre ? esc(g.note || weekName(g.week)) : esc(g.detail)}</div></div>${teamHead(g.home)}</div></div>
-    <div class="cols"><div>
-      ${pre ? `<div class="panel"><h2>Talking points</h2>${pts.length ? `<ul class="points">${pts.map(p => `<li><span class="k">${p.k}</span><span>${esc(p.t)}</span></li>`).join('')}</ul>` : empty('Nothing stands out in the numbers for this one.')}</div>`
-      : `<div class="panel"><h2>Game leaders</h2>${box.length ? [g.away, g.home].map(t => `<h3 style="margin:8px 0">${logo(t.abbr)} ${esc(t.short)}</h3>${starTable(box.filter(p => p.team === t.abbr))}`).join('') : g.leaders.length ? g.leaders.map(l => `<div>${esc(l.who)} <span class="muted">${esc(l.val)}</span></div>`).join('') : empty('Player stats arrive the day after the game.')}</div>`}
+    ${pre || rv ? `<div class="row noprint" style="margin-bottom:12px">${(pre ? [['s-points', 'Talking points'], ['s-tape', 'Match-ups'], ['s-lead', 'Leaders and injuries']] : [['s-review', 'Review'], ['s-plays', 'Big plays'], ['s-box', 'Box score'], ['s-tape', 'Season numbers']]).map(([k, l]) => `<button class="btn" data-jump="${k}">${l}</button>`).join('')}</div>` : ''}
+    ${rv ? reviewPanels(g, rv, rp, box) : ''}
+    <div class="cols ${rv ? 'noprint' : ''}"><div>
+      ${pre ? `<div class="panel" id="s-points"><h2>Talking points</h2>${pts.length ? `<ul class="points">${pts.map(p => `<li><span class="k">${p.k}</span><span>${esc(p.t)}</span></li>`).join('')}</ul>` : empty('Nothing stands out in the numbers for this one.')}</div>`
+      : rv ? '' : `<div class="panel"><h2>Game leaders</h2>${box.length ? [g.away, g.home].map(t => `<h3 style="margin:8px 0">${logo(t.abbr)} ${esc(t.short)}</h3>${starTable(box.filter(p => p.team === t.abbr))}`).join('') : g.leaders.length ? g.leaders.map(l => `<div>${esc(l.who)} <span class="muted">${esc(l.val)}</span></div>`).join('') : empty('Player stats arrive the day after the game.')}</div>`}
       <div class="panel"><h2>Notes</h2>${noteBox(id, label, note?.text)}</div>
     </div><div>
       <div class="panel"><h2>Game facts</h2><table><tbody>${facts.map(([k, v, raw]) => `<tr><td class="muted nowrap">${k}</td><td>${raw ? v : esc(v)}</td></tr>`).join('')}</tbody></table></div>
       <div class="panel"><h2>Last ${meet.length || ''} meetings</h2>${meet.length ? `<table><tbody>${meet.map(m => { const c = (t, s, o) => `<td class="nowrap ${s > o ? 'green' : ''}">${logo(t, 18)} ${t} <b>${s}</b></td>`; return `<tr><td class="muted nowrap">${shortDate(m.date)} ${m.date.slice(0, 4)}</td>${c(m.away, m.as, m.hs)}<td class="muted">at</td>${c(m.home, m.hs, m.as)}<td class="small muted">${m.type === 'REG' ? '' : 'Playoffs'}</td></tr>`; }).join('')}</tbody></table>` : empty('No meetings since 1999.')}</div>
     </div></div>
-    <div class="cols"><div class="panel"><h2>When ${esc(g.away.short)} have the ball</h2>${tape(stats[A], stats[H], g.away.short, g.home.short)}</div><div class="panel"><h2>When ${esc(g.home.short)} have the ball</h2>${tape(stats[H], stats[A], g.home.short, g.away.short)}</div></div>
-    <div class="cols">${[g.away, g.home].map(t => `<div class="panel"><h2>${logo(t.abbr)} ${esc(t.short)} ${sp.season} leaders</h2>${of(t.abbr).length ? starTable(of(t.abbr)) : empty('No stats yet.')}${pre ? `<h2 style="margin:18px 0 8px">Injuries <span class="small muted">${updatedNote('injuries')}</span></h2>${injList(inj[t.abbr])}` : ''}</div>`).join('')}</div>
+    <div class="cols ${rv ? 'noprint' : ''}" id="s-tape"><div class="panel"><h2>When ${esc(g.away.short)} have the ball</h2>${tape(stats[A], stats[H], g.away.short, g.home.short)}</div><div class="panel"><h2>When ${esc(g.home.short)} have the ball</h2>${tape(stats[H], stats[A], g.home.short, g.away.short)}</div></div>
+    <div class="cols ${rv ? 'noprint' : ''}" id="s-lead">${[g.away, g.home].map(t => `<div class="panel"><h2>${logo(t.abbr)} ${esc(t.short)} ${sp.season} leaders</h2>${of(t.abbr).length ? starTable(of(t.abbr)) : empty('No stats yet.')}${pre ? `<h2 style="margin:18px 0 8px">Injuries <span class="small muted">${updatedNote('injuries')}</span></h2>${injList(inj[t.abbr])}` : ''}</div>`).join('')}</div>
     ${pre && related.length ? `<div class="panel noprint"><h2>In the news</h2>${related.map(newsItem).join('')}</div>` : ''}` };
+}
+
+// ── reviews: finished games, from play-by-play ─────────────────────────────
+// Success: a play that improved the team's scoring chance. Explosive: a pass of 20+ yards or a run of 10+.
+const signedPct = r => r == null ? '–' : `${r}%`, epa2 = v => v == null ? '–' : signed(v, 2), of2 = a => `${a[0]} of ${a[1]}`;
+function reviewPoints(g, r, line) {
+  const pts = [], add = (w, k, t) => pts.push({ w, k, t }), S = [[g.away, r.a], [g.home, r.h]], win = g.home.score === g.away.score ? null : g.home.score > g.away.score ? 1 : 0;
+  const n = i => S[i][0].short, x = i => S[i][1], L = win == null ? null : 1 - win;
+  if (win != null) {
+    const wps = r.wp.map(p => win ? p[1] : 100 - p[1]), low = Math.min(...wps);
+    if (low <= 25) add(95, 'Comeback', `${n(win)} won after their win chance fell to ${Math.max(low, 1)}%.`);
+    if (line?.spread != null && line.spread !== 0) { const fav = line.spread > 0 ? 1 : 0, by = Math.abs(line.spread), m = Math.abs(g.home.score - g.away.score); if (fav !== win) add(60 + by * 3, 'Upset', `${n(win)} won as ${auto(by)}-point underdogs.`); else add(35, 'Spread', m === by ? `${n(fav)} won by exactly the spread (${auto(by)}).` : `${n(fav)} won by ${m} as ${auto(by)}-point favourites, so they ${m > by ? 'covered' : 'did not cover'}.`); }
+    const by = Math.abs(g.home.score - g.away.score), ls = [g.away, g.home][L].score;
+    if (!ls) add(75, 'Shut-out', `${n(L)} didn’t score.`); else if (by >= 21) add(62, 'One-sided', `${n(win)} won by ${by}.`); else if (by <= 3) add(46, 'Close', `Decided by ${plural(by, 'point')}.`);
+    if (x(win).to > x(L).to) add(85, 'Turnovers', `${n(win)} won despite giving the ball away ${times(x(win).to)}${x(L).pot ? ` (${x(L).pot} points for the ${n(L)})` : ''} and ${x(L).to ? `taking it only ${times(x(L).to)}` : 'never taking it'}.`);
+  }
+  for (const i of [0, 1]) {
+    const a = x(i), b = x(1 - i);
+    if (b.to > a.to && i !== L) add(50 + (b.to - a.to) * 6, 'Turnovers', `${n(i)} won the turnover count (${b.to} taken, ${a.to} given)${a.pot ? ` and scored ${a.pot} points off them` : ' but got no points from them'}.`);
+    if (a.h1[1] != null && a.h2[1] != null && Math.abs(a.h1[1] - a.h2[1]) >= .3) add(55 + Math.abs(a.h1[1] - a.h2[1]) * 20, 'Two halves', `${poss(n(i))} offence ${a.h2[1] > a.h1[1] ? 'came alive' : 'dried up'} after half-time: ${epa2(a.h1[1])} EPA a play before it, ${epa2(a.h2[1])} after.`);
+    if (a.d3[1] >= 8 && (a.d3[0] / a.d3[1] <= .2 || a.d3[0] / a.d3[1] >= .6)) add(58, 'Third down', `${n(i)} went ${of2(a.d3)} on third down.`);
+    if (a.rz[1] >= 3 && a.rz[0] / a.rz[1] <= .34) add(57, 'Red zone', `${n(i)} got inside the 20 on ${a.rz[1]} drives and scored ${plural(a.rz[0], 'touchdown')}.`);
+    if (a.tao >= 5) add(54, 'Three and out', `${a.tao} of ${poss(n(i))} ${a.drives} drives were three and out.`);
+    const e = a.xp + a.xr, f = b.xp + b.xr; if (e - f >= 4) add(52, 'Explosive', `${n(i)} had ${e} explosive plays to ${f}.`);
+  }
+  const b = r.big[0]; if (b) add(b.w >= 25 ? 80 : 38, 'Turning point', `Biggest swing, ${qName(b.q)} ${b.t}: ${b.d} Worth ${b.w} points of win chance to the ${TEAMS[b.team]?.short || b.team}.`);
+  return pts.sort((a, b) => b.w - a.w).slice(0, 7);
+}
+const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
+const qName = q => q > 4 ? 'OT' : `Q${q}`;
+const REVIEW_ROWS = [['Total yards', x => x.yds, 1], ['EPA per play', x => x.all[1], 1, epa2], ['Success rate', x => x.all[2], 1, signedPct], ['First-half EPA per play', x => x.h1[1], 1, epa2], ['Second-half EPA per play', x => x.h2[1], 1, epa2], ['EPA per pass play', x => x.pass[1], 1, epa2], ['EPA per run', x => x.run[1], 1, epa2],
+  ['Explosive plays (pass, run)', x => x.xp + x.xr, 1, (v, x) => `${v} (${x.xp}, ${x.xr})`], ['Third down', x => div(x.d3[0], x.d3[1]), 1, (v, x) => of2(x.d3)], ['Fourth down', x => div(x.d4[0], x.d4[1]), 1, (v, x) => of2(x.d4)], ['Red-zone touchdowns', x => div(x.rz[0], x.rz[1]), 1, (v, x) => of2(x.rz)],
+  ['Three and outs', x => x.tao, -1, (v, x) => `${v} of ${x.drives} drives`], ['Turnovers', x => x.to, -1], ['Points off turnovers', x => x.pot, 1]];
+const BOX = [['Passing', p => p.attempts > 0, 'passing_yards', [['C/A', p => `${p.completions}/${p.attempts}`], ['YDS', p => p.passing_yards], ['TD', p => p.passing_tds], ['INT', p => p.passing_interceptions], ['SACK', p => p.sacks_suffered], ['RTG', p => fmt(rating(p), 1)]]],
+  ['Rushing', p => p.carries > 0, 'rushing_yards', [['CAR', p => p.carries], ['YDS', p => p.rushing_yards], ['Y/C', p => fmt(div(p.rushing_yards, p.carries), 1)], ['TD', p => p.rushing_tds]]], ['Receiving', p => p.targets > 0 || p.receptions > 0, 'receiving_yards', [['TGT', p => p.targets], ['REC', p => p.receptions], ['YDS', p => p.receiving_yards], ['TD', p => p.receiving_tds]]],
+  ['Defence', p => tackles(p) >= 5 || p.def_sacks > 0 || p.def_interceptions > 0 || p.def_fumbles_forced > 0, '_t', [['TKL', tackles], ['SACK', p => auto(p.def_sacks)], ['TFL', p => p.def_tackles_for_loss], ['INT', p => p.def_interceptions], ['FF', p => p.def_fumbles_forced], ['PD', p => p.def_pass_defended]]]];
+const boxRows = (box, t, [, has, by]) => box.filter(p => p.team === t && has(p)).sort((a, b) => by === '_t' ? tackles(b) - tackles(a) : b[by] - a[by]);
+function wpChart(g, r) {
+  const W = 640, H = 170, end = r.wp[r.wp.length - 1][0], X = s => 34 + (W - 44) * s / end, Y = p => 10 + (H - 34) * (100 - p) / 100;
+  const pts = r.wp.map(([s, p]) => [X(s), Y(p)]), marks = [0, 900, 1800, 2700].map((s, i) => `<text x="${X(s + 450)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="11">Q${i + 1}</text>${s ? `<line x1="${X(s)}" x2="${X(s)}" y1="10" y2="${H - 24}" stroke="var(--line)"/>` : ''}`).join('');
+  return `<div class="chart" id="wp" data-pts="${esc(JSON.stringify(r.wp))}" data-end="${end}" data-a="${esc(g.away.short)}" data-h="${esc(g.home.short)}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Win chance through the game. Top is ${esc(g.home.short)}, bottom is ${esc(g.away.short)}.">
+    ${marks}${end > 3650 ? `<text x="${X((3600 + end) / 2)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="11">OT</text>` : ''}<line x1="34" x2="${W - 10}" y1="${Y(50)}" y2="${Y(50)}" stroke="var(--muted)" stroke-dasharray="3 4"/>
+    <text x="0" y="${Y(100) + 9}" fill="var(--text)" font-size="12" font-weight="600">${g.home.abbr}</text><text x="0" y="${Y(50) + 4}" fill="var(--muted)" font-size="11">50%</text><text x="0" y="${Y(0)}" fill="var(--text)" font-size="12" font-weight="600">${g.away.abbr}</text>
+    <polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join()).join(' ')}" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linejoin="round"/><line class="cur" y1="10" y2="${H - 24}" stroke="var(--text)" style="display:none"/></svg><div class="tip"></div></div>`;
+}
+function wpHover() {
+  const el = $('#wp'); if (!el) return; const pts = JSON.parse(el.dataset.pts), end = +el.dataset.end, tip = el.querySelector('.tip'), cur = el.querySelector('.cur');
+  el.onpointermove = e => { const b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 640, s = (x - 34) / 596 * end, p = pts.reduce((a, c) => Math.abs(c[0] - s) < Math.abs(a[0] - s) ? c : a), px = 34 + 596 * p[0] / end, h = p[1] >= 50, left = Math.max(0, 3600 - p[0]), inQ = left % 900 || (p[0] < 3600 ? 900 : 0);
+    cur.style.display = tip.style.display = 'block'; cur.setAttribute('x1', px); cur.setAttribute('x2', px); tip.style.left = `${Math.min(82, Math.max(18, px / 6.4))}%`; tip.textContent = `${p[0] > 3600 ? 'OT' : `Q${Math.min(4, Math.floor(p[0] / 900) + 1)} ${Math.floor(inQ / 60)}:${String(inQ % 60).padStart(2, '0')}`} · ${h ? el.dataset.h : el.dataset.a} ${h ? p[1] : 100 - p[1]}%`; };
+  el.onpointerleave = () => { cur.style.display = tip.style.display = 'none'; };
+}
+const playRow = (g, b) => `<li><span class="k">${qName(b.q)} ${b.t}</span><span>${logo(b.team, 18)} ${esc(b.d)} <span class="muted small nowrap">${g.away.abbr} ${b.s[0]}–${b.s[1]} ${g.home.abbr}${b.w ? ` · ${b.w} points of win chance` : ''}</span></span></li>`;
+function reviewPanels(g, r, rp, box) {
+  const nq = r.q[0].length, qh = [...Array(nq)].map((_, i) => `<th class="r">${i > 3 ? 'OT' : i + 1}</th>`).join('');
+  const vs = REVIEW_ROWS.map(([l, v, hi, f]) => { const a = v(r.a), b = v(r.h), best = a == null || b == null || a === b ? 0 : (a > b) === (hi > 0) ? 1 : 2, t = (x, y) => f ? f(x, y) : fmt(x); return `<tr><td class="${best === 1 ? 'green' : ''}"><b>${t(a, r.a)}</b></td><td class="c small muted">${l}</td><td class="${best === 2 ? 'green' : ''}"><b>${t(b, r.h)}</b></td></tr>`; }).join('');
+  return `<div class="cols" id="s-review"><div><div class="panel"><h2>What decided it</h2><ul class="points">${rp.map(p => `<li><span class="k">${p.k}</span><span>${esc(p.t)}</span></li>`).join('')}</ul></div>
+      <div class="panel"><h2>Score by quarter</h2><table><thead><tr><th></th>${qh}<th class="r">Final</th></tr></thead><tbody>${[g.away, g.home].map((t, i) => `<tr><td>${logo(t.abbr, 18)} ${esc(t.short)}</td>${r.q[i].map(x => `<td class="r">${x}</td>`).join('')}<td class="r"><b>${t.score}</b></td></tr>`).join('')}</tbody></table><h2 style="margin:18px 0 8px">Win chance</h2>${wpChart(g, r)}</div></div>
+    <div class="panel"><h2>How they compared</h2><table class="vs"><thead><tr><th>${logo(g.away.abbr, 18)} ${esc(g.away.short)}</th><th></th><th>${esc(g.home.short)} ${logo(g.home.abbr, 18)}</th></tr></thead><tbody>${vs}</tbody></table><p class="small muted">EPA is expected points added: above 0 is good for the offence. Success rate is the share of plays that helped. Explosive means a pass of 20+ yards or a run of 10+. Penalties and kneel-downs are left out.</p></div></div>
+    <div class="cols" id="s-plays"><div class="panel"><h2>Biggest swings</h2><ul class="points">${r.big.map(b => playRow(g, b)).join('')}</ul></div><div class="panel"><h2>Every score</h2><ul class="points">${r.scores.map(b => playRow(g, b)).join('')}</ul></div></div>
+    ${box.length ? `<div class="cols" id="s-box">${[g.away, g.home].map(t => `<div class="panel"><h2>${logo(t.abbr)} ${esc(t.short)} box score</h2>${BOX.map(B => { const rows = boxRows(box, t.abbr, B); return rows.length ? `<div class="scroll"><table style="margin-bottom:12px"><thead><tr><th>${B[0]}</th>${B[3].map(c => `<th class="r">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(p => `<tr><td>${pcell(p)}</td>${B[3].map(c => `<td class="r">${c[1](p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''; }).join('')}</div>`).join('')}</div>` : ''}`;
+}
+function reviewText(g, r, rp, box) {
+  const T = [[g.away, r.a, 0], [g.home, r.h, 1]];
+  return [`FINAL: ${g.away.short} ${g.away.score}, ${g.home.short} ${g.home.score}`, ...T.map(([t, , i]) => `${t.short} by quarter: ${r.q[i].join(', ')}`), '', 'WHAT DECIDED IT', ...rp.map(p => `• ${p.t}`), '', 'NUMBERS', ...REVIEW_ROWS.map(([l, v, , f]) => `${l}: ${T.map(([t, x]) => `${t.abbr} ${f ? f(v(x), x) : fmt(v(x))}`).join(', ')}`), '',
+    'EVERY SCORE', ...r.scores.map(b => `${qName(b.q)} ${b.t} ${b.team}: ${b.d} (${g.away.abbr} ${b.s[0]}, ${g.home.abbr} ${b.s[1]})`), '', ...T.flatMap(([t]) => BOX.slice(0, 3).map(B => `${t.abbr} ${B[0].toLowerCase()}: ${boxRows(box, t.abbr, B).slice(0, 4).map(p => `${p.name} ${B[3].map(c => `${c[1](p)} ${c[0]}`).join(' ')}`).join('; ')}`))].join('\n');
+}
+// Net EPA per play by team: the season so far, and the last few games.
+async function netEPA(season, upTo = 22, last = 3) {
+  const [R, s] = await Promise.all([tryLoad(`reviews_${season}`, {}), tryLoad(`schedule_${season}`, {})]), by = {};
+  for (const w in s) if (+w <= upTo) for (const e of s[w]) { const r = R[e.id]; if (!r) continue; const g = toGame(e, +w); for (const [t, o, d] of [[g.away.abbr, r.a, r.h], [g.home.abbr, r.h, r.a]]) (by[t] ||= []).push({ w: +w, o: o.all, d: d.all }); }
+  const per = (l, k) => div(sum(l, x => x[k][0] * x[k][1]), sum(l, x => x[k][0])), out = {};
+  for (const t in by) { const l = by[t].sort((a, b) => a.w - b.w), f = l.slice(-last); out[t] = { team: t, n: l.length, off: per(l, 'o'), def: per(l, 'd'), net: per(l, 'o') - per(l, 'd'), form: per(f, 'o') - per(f, 'd') }; out[t].move = out[t].form - out[t].net; }
+  return out;
+}
+const OUR_TEAMS = [['NYG', 'Craig, Brian and Ciaran'], ['CHI', 'Conor'], ['NE', 'Shane'], ['GB', 'Kieran'], ['SEA', 'Ben']]; // from the team page on irishnflshow.com
+async function lastReviewWeek() {
+  const [R, s] = await Promise.all([tryLoad(`reviews_${SEASON()}`, {}), tryLoad(`schedule_${SEASON()}`, {})]);
+  const w = Object.keys(s).map(Number).filter(w => s[w].some(e => R[e.id])); return w.length ? [SEASON(), Math.max(...w)] : [SEASON() - 1, 22];
+}
+async function reviewData(season, week) {
+  const [R, games, lines] = await Promise.all([tryLoad(`reviews_${season}`, {}), weekGames(season, week), load('games')]);
+  return games.filter(g => g.state === 'post').map(g => { const r = R[g.id], line = lines.find(x => x.season === season && x.week === week && x.home === g.home.abbr); return { g, r, line, pts: r ? reviewPoints(g, r, line) : [] }; });
+}
+async function reviewView(arg) {
+  const [ls, lw] = await lastReviewWeek(), [s, w] = (arg || '').split('-').map(Number), season = w ? s : ls, week = w || lw;
+  const [all, net, pw, bio, sp, st] = await Promise.all([reviewData(season, week), netEPA(season, week), tryLoad(`player_weeks_${season}`, []), tryLoad('bios', []), seasonPlayers(season), tryLoad(`standings_${season}`, [])]);
+  const has = all.filter(x => x.r), sc = x => `${x.g.away.short} ${x.g.away.score}–${x.g.home.score} ${x.g.home.short}`, link = x => `<a href="#game/${x.g.id}">${esc(sc(x))}</a>`;
+  const winner = x => x.g.home.score > x.g.away.score ? 1 : x.g.home.score < x.g.away.score ? 0 : null, low = x => { const v = winner(x); return v == null ? 100 : Math.min(...x.r.wp.map(p => v ? p[1] : 100 - p[1])); };
+  const upset = x => { const v = winner(x), l = x.line?.spread; return v == null || !l ? 0 : (l > 0 ? 1 : 0) !== v ? Math.abs(l) : 0; }, most = (f, l = has) => [...l].sort((a, b) => f(b) - f(a))[0];
+  const cards = []; const tile = (l, x, t) => x && cards.push([l, x, t]);
+  if (has.length) {
+    const u = most(upset); if (upset(u)) tile('Biggest upset', u, `${[u.g.away, u.g.home][winner(u)].short} won as ${auto(upset(u))}-point underdogs`);
+    const c = most(x => -low(x)); if (low(c) <= 35) tile('Biggest comeback', c, `${[c.g.away, c.g.home][winner(c)].short} were down to ${Math.max(1, low(c))}% at one stage`);
+    const d = most(x => x.r.big[0]?.w || 0); tile('Biggest single swing', d, `${d.r.big[0].d}`);
+    const t = most(x => x.g.home.score + x.g.away.score); tile('Most points', t, `${t.g.home.score + t.g.away.score} in total`);
+    const o = most(x => Math.max(x.r.a.all[1], x.r.h.all[1])), oh = o.r.h.all[1] > o.r.a.all[1]; tile('Best day on offence', o, `${(oh ? o.g.home : o.g.away).short}, ${epa2(Math.max(o.r.a.all[1], o.r.h.all[1]))} EPA a play`);
+    const b = most(x => -Math.min(x.r.a.all[1], x.r.h.all[1])), bh = b.r.h.all[1] < b.r.a.all[1]; tile('Worst day on offence', b, `${(bh ? b.g.home : b.g.away).short}, ${epa2(Math.min(b.r.a.all[1], b.r.h.all[1]))} EPA a play`);
+  }
+  const swings = has.flatMap(x => x.r.big.map(b => ({ b, x }))).sort((a, b) => b.b.w - a.b.w).slice(0, 8), N = Object.values(net).filter(t => t.n >= 4).sort((a, b) => b.move - a.move);
+  const ours = OUR_TEAMS.map(([t, who]) => ({ t, who, x: all.find(x => x.g.home.abbr === t || x.g.away.abbr === t), s: st.find(z => z.team === t) }));
+  const names = Object.fromEntries([...bio, ...sp.players].map(p => [p.id, p])), wk = aggregate(pw.filter(r => r.week === week), names);
+  const mover = t => `<tr><td>${logo(t.team, 18)} <a href="#team/${t.team}">${esc(TEAMS[t.team]?.short)}</a></td><td class="r">${epa2(t.net)}</td><td class="r"><b>${epa2(t.form)}</b></td><td class="r ${t.move > 0 ? 'green' : 'red'}">${epa2(t.move)}</td></tr>`, mh = '<thead><tr><th>Team</th><th class="r">Season</th><th class="r">Last 3</th><th class="r">Change</th></tr></thead>';
+  const ourLine = ({ t, x }) => { if (!x) return 'Did not play'; const h = x.g.home.abbr === t, me = h ? x.g.home : x.g.away, o = h ? x.g.away : x.g.home; return `${me.score > o.score ? 'Beat' : me.score < o.score ? 'Lost to' : 'Tied with'} the ${o.short} ${Math.max(me.score, o.score)}-${Math.min(me.score, o.score)}`; };
+  COPY.review = () => [`${weekName(week).toUpperCase()} REVIEW, ${season}`, '', 'HEADLINES', ...cards.map(([l, x, t]) => `• ${l}: ${sc(x)}. ${t}`), '', 'OUR TEAMS', ...ours.map(o => `• ${TEAMS[o.t].short} (${o.who}): ${ourLine(o)}`), '', 'RESULTS', ...all.map(x => `${sc(x)}${x.pts[0] ? `. ${x.pts[0].t}` : ''}`), '', 'BIGGEST SWINGS', ...swings.map(({ b, x }) => `• ${x.g.away.abbr} at ${x.g.home.abbr}, ${qName(b.q)} ${b.t}: ${b.d}`)].join('\n');
+  const best = (l, k, f) => `<tr><td class="muted">${l}</td><td>${topBy(wk, k, 3).map(p => `${logo(p.team, 18)} ${pcell(p)} <span class="muted small">${f(p)}</span>`).join('<br>')}</td></tr>`;
+  return { title: `${weekName(week)} review`, html: head(`${weekName(week)} review`, `${season} season. Built from play-by-play, which arrives overnight.`, `${select('reviewWeek', [SEASON(), SEASON() - 1].flatMap(y => [...Array(22)].map((_, i) => [`${y}-${22 - i}`, `${y} ${weekName(22 - i)}`])).filter(([k]) => { const [y, n] = k.split('-').map(Number); return y < ls || (y === ls && n <= lw); }), `${season}-${week}`, 'Week')}<button class="btn" data-copy="review">Copy as text</button><button class="btn" data-print>Print</button>`)
+    + (all.length > has.length ? warn(`${plural(all.length - has.length, 'finished game')} still waiting for play-by-play. It usually arrives overnight.`) : '')
+    + (!has.length ? empty('No finished games to review for this week yet.') : `<div class="cards" style="margin-bottom:16px">${cards.map(([l, x, t]) => `<div class="card"><div class="orange small"><b>${l}</b></div><h3 style="margin:3px 0">${link(x)}</h3><div class="small">${esc(t)}</div></div>`).join('')}</div>
+    <div class="cols"><div><div class="panel"><h2>Our teams</h2><table><tbody>${ours.map(o => `<tr><td class="nowrap">${logo(o.t)} <a href="#team/${o.t}">${esc(TEAMS[o.t].short)}</a><div class="small muted">${o.who}</div></td><td>${o.x ? `<a href="#game/${o.x.g.id}">${esc(ourLine(o))}</a>` : 'Did not play'}${o.x?.pts[0] ? `<div class="small muted">${esc(o.x.pts[0].t)}</div>` : ''}</td><td class="r nowrap">${o.s ? `${o.s.w}-${o.s.l}${o.s.t ? `-${o.s.t}` : ''}` : ''}</td></tr>`).join('')}</tbody></table>${season === SEASON() && week < META.current_week - 1 ? '<p class="small muted">Records are the latest, not as of this week.</p>' : ''}</div>
+      <div class="panel"><h2>Biggest swings of the week</h2><ul class="points">${swings.map(({ b, x }) => `<li><span class="k"><a href="#game/${x.g.id}">${x.g.away.abbr} at ${x.g.home.abbr}</a></span><span>${logo(b.team, 18)} ${esc(b.d)} <span class="muted small">${qName(b.q)} ${b.t}, ${b.w} points of win chance</span></span></li>`).join('')}</ul></div></div>
+    <div><div class="panel"><h2>Every game in a line</h2><table><tbody>${all.map(x => `<tr><td class="nowrap"><b>${link(x)}</b></td><td class="small">${esc(x.pts[0]?.t || '')}</td></tr>`).join('')}</tbody></table></div>
+      <div class="panel"><h2>Standout players</h2><table><tbody>${best('Passing', 'py', p => `${p.passing_yards} yds, ${p.passing_tds} TD`)}${best('Rushing', 'ry', p => `${p.rushing_yards} yds, ${p.rushing_tds} TD`)}${best('Receiving', 'rcy', p => `${p.receiving_yards} yds, ${p.receiving_tds} TD`)}${best('Sacks', 'sacks', p => auto(p.def_sacks))}</tbody></table></div>
+      ${N.length > 9 ? `<div class="panel"><h2>Who’s rising and falling</h2><table>${mh}<tbody>${N.slice(0, 4).map(mover).join('')}${N.slice(-4).map(mover).join('')}</tbody></table><p class="small muted">Net EPA per play: offence minus what the defence gave up.</p></div>` : ''}</div></div>`) };
+}
+
+// ── Super Bowl ─────────────────────────────────────────────────────────────
+const roman = n => [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+const EVENTS = { superBowl: { 2026: ['2027-02-14', 'SoFi Stadium, Inglewood, California'] }, draft: { 2027: ['2027-04-29', 'National Mall, Washington DC', '29 April to 1 May'] } }; // set by hand once the NFL announces them
+const daysTo = d => Math.ceil((new Date(`${d}T00:00:00Z`) - Date.now()) / 864e5), countdown = d => { const n = daysTo(d); return n > 0 ? `${plural(n, 'day')} to go` : n === 0 ? 'Today' : ''; };
+async function superBowlView() {
+  const S = SEASON(), [st, stats, net, games, sched] = await Promise.all([tryLoad(`standings_${S}`, []), teamStats(S), netEPA(S, 22, 4), load('games'), tryLoad(`schedule_${S}`, {})]), ev = EVENTS.superBowl[S], conf = Object.fromEntries(st.map(s => [s.team, s.conf]));
+  const e = (sched[22] || [])[0], final = e && toGame(e, 22), set = final && TEAMS[final.home.abbr] && TEAMS[final.away.abbr], sb = games.filter(g => g.type === 'SB').sort((a, b) => b.season - a.season);
+  const win = g => g.hs > g.as ? g.home : g.away, lose = g => g.hs > g.as ? g.away : g.home, m = g => Math.abs(g.hs - g.as), fav = g => g.spread > 0 ? g.home : g.spread < 0 ? g.away : null, F = sb.filter(fav), cover = g => fav(g) === win(g) && m(g) > Math.abs(g.spread), push = g => fav(g) === win(g) && m(g) === Math.abs(g.spread);
+  const over = sb.filter(g => g.hs + g.as > g.total).length, under = sb.filter(g => g.hs + g.as < g.total).length, titles = {}; sb.forEach(g => { titles[win(g)] = (titles[win(g)] || 0) + 1; });
+  const field = st.filter(s => S && s.clinch !== 'e' && s.seed <= 9), inField = new Set(st.filter(s => s.seed <= 7).map(s => s.team)), vs = t => { const r = [0, 0, 0]; games.filter(g => g.season === S && g.type === 'REG' && ((g.home === t && inField.has(g.away)) || (g.away === t && inField.has(g.home)))).forEach(g => r[g.hs === g.as ? 2 : win(g) === t ? 0 : 1]++); return r; };
+  const early = META.current_week < 9, rec = a => a[2] ? a.join('-') : `${a[0]}-${a[1]}`, T = field.map(s => ({ ...s, x: stats[s.team], e: net[s.team], v: vs(s.team) }));
+  const facts = sb.length ? [`Favourites have won ${F.filter(g => fav(g) === win(g)).length} of ${F.length} since the ${sb[sb.length - 1].season} season.`, `Favourites are ${F.filter(cover).length}-${F.filter(g => !cover(g) && !push(g)).length}${F.some(push) ? `-${F.filter(push).length}` : ''} against the spread.`, `The over has hit ${over} times and the under ${under}.`, `The average total is ${fmt(sum(sb, g => g.hs + g.as) / sb.length, 1)} points and the average margin ${fmt(sum(sb, m) / sb.length, 1)}.`, `${sb.filter(g => m(g) <= 8).length} of the ${sb.length} were decided by eight points or fewer.`,
+    `Most wins in that time: ${Object.entries(titles).sort((a, b) => b[1] - a[1]).filter(a => a[1] > 2).map(([t, n]) => `${TEAMS[t]?.short || t} ${n}`).join(', ')}.`, `The AFC has won ${sb.filter(g => conf[win(g)] === 'AFC').length}, the NFC ${sb.filter(g => conf[win(g)] === 'NFC').length}.`] : [];
+  const road = t => Object.entries(sched).filter(([w]) => +w >= 19).flatMap(([w, l]) => l.map(x => toGame(x, +w))).filter(g => g.state === 'post' && (g.home.abbr === t || g.away.abbr === t));
+  COPY.sb = () => [`SUPER BOWL ${roman(S - 1965)}`, ev ? `${dt(ev[0], { day: 'numeric', month: 'long', year: 'numeric' })}, ${ev[1]}` : '', '', 'HISTORY (SINCE THE 1999 SEASON)', ...facts.map(f => `• ${f}`), '', 'CONTENDERS', ...T.map(t => `${t.conf} ${t.seed} ${TEAMS[t.team].short} (${t.w}-${t.l}${t.t ? `-${t.t}` : ''}): net EPA ${epa2(t.e?.net)}, last four ${epa2(t.e?.form)}, ${rec(t.v)} against teams in playoff places`)].join('\n');
+  return { title: 'Super Bowl', html: head(`Super Bowl ${roman(S - 1965)}`, ev ? `${dt(ev[0], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${ev[1]}. ${countdown(ev[0])}` : 'Date and venue not added yet.', '<button class="btn" data-copy="sb">Copy as text</button><button class="btn" data-print>Print</button>')
+    + (set ? `<div class="panel"><div class="row between"><h2>${logo(final.away.abbr, 30)} ${esc(final.away.name)} v ${esc(final.home.name)} ${logo(final.home.abbr, 30)}</h2><a class="btn on" href="#game/${final.id}">${final.state === 'post' ? 'Open the review' : 'Open the prep sheet'}</a></div><div class="cols" style="margin-top:12px">${[final.away, final.home].map(t => `<div><h3>How the ${esc(t.short)} got here</h3><ul class="points">${road(t.abbr).filter(g => g.week < 22).map(g => `<li><span class="k">${esc(weekName(g.week))}</span><a href="#game/${g.id}">${esc(g.away.short)} ${g.away.score}, ${esc(g.home.short)} ${g.home.score}</a></li>`).join('') || '<li>No playoff games yet</li>'}</ul></div>`).join('')}</div></div>` : '')
+    + (T.length && !early ? `<div class="panel"><h2>${set ? 'The playoff field' : 'Who can win it'}</h2>${table('sbf', [{ l: 'Team', v: t => TEAMS[t.team].short, h: t => `<a class="nowrap" href="#team/${t.team}">${logo(t.team)} ${esc(TEAMS[t.team].short)}</a>` }, { l: 'Seed', v: t => `${t.conf} ${t.seed}` }, { l: 'W-L', v: t => t.pct, num: true, h: t => `${t.w}-${t.l}${t.t ? `-${t.t}` : ''}` }, { l: 'Points diff', v: t => t.diff, num: true, h: t => signed(t.diff) }, { l: 'Net EPA/play', t: 'Offence minus what the defence allows', v: t => t.e?.net, num: true, h: t => epa2(t.e?.net) }, { l: 'Last 4', t: 'Net EPA per play, last four games', v: t => t.e?.form, num: true, h: t => epa2(t.e?.form) }, { l: 'Pass off', v: t => t.x?.or.epaPass, num: true, asc: true, h: t => rk(t.x?.or.epaPass) }, { l: 'Pass def', v: t => t.x?.dr.epaPass, num: true, asc: true, h: t => rk(t.x?.dr.epaPass) }, { l: 'v playoff teams', t: 'Record against teams now in a playoff place', v: t => div(t.v[0] + t.v[2] / 2, sum(t.v, x => x)), num: true, h: t => rec(t.v) }, { l: 'Wins since 1999', t: 'Super Bowls won since the 1999 season', v: t => titles[t.team] || 0, num: true }], T, { sort: 4 })}<p class="small muted">${set ? '' : 'Teams in a playoff place or within two of one, and not eliminated.'}</p></div>` : '')
+    + `<div class="cols"><div><div class="panel"><h2>Super Bowl trends</h2><ul class="points">${facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul><p class="small muted">Since the 1999 season, with closing lines.</p></div><div class="panel noprint"><h2>Radio Row</h2><p>Guest coming up? Search for them at the top of the page, then press <b>Copy guest sheet</b> for their age, college, draft, season, milestones and career numbers in one block. It covers anyone who has played since 1999. Coaches and media aren’t in the data.</p></div></div>
+    <div class="panel"><h2>Every Super Bowl since the 1999 season</h2>${table('sbh', [{ l: 'No.', v: g => g.season, num: true, h: g => roman(g.season - 1965) }, { l: 'Season', v: g => g.season, num: true, h: g => g.season }, { l: 'Winner', v: win, h: g => `<span class="nowrap">${logo(win(g), 18)} ${win(g)}</span>` }, { l: 'Score', v: m, num: true, h: g => `${Math.max(g.hs, g.as)}–${Math.min(g.hs, g.as)}` }, { l: 'Loser', v: lose, h: g => `<span class="nowrap">${logo(lose(g), 18)} ${lose(g)}</span>` }, { l: 'Favourite', v: g => Math.abs(g.spread), num: true, h: g => fav(g) ? `${fav(g)} -${auto(Math.abs(g.spread))}` : 'Pick’em' }, { l: 'Total', v: g => g.hs + g.as, num: true }], sb, { rank: false, sort: 0 })}</div></div>` };
+}
+
+// ── draft ──────────────────────────────────────────────────────────────────
+// Non-playoff teams pick first, worst record first; ties go to the team with the easier schedule. The rest depends on the playoffs.
+async function draftOrder() {
+  const S = SEASON(), [st, sched] = await Promise.all([tryLoad(`standings_${S}`, []), tryLoad(`schedule_${S}`, {})]), by = Object.fromEntries(st.map(s => [s.team, s])), opp = {};
+  for (const w in sched) if (+w <= 18) for (const e of sched[w]) { const g = toGame(e, +w); if (by[g.home.abbr] && by[g.away.abbr]) { (opp[g.home.abbr] ||= []).push(g.away.abbr); (opp[g.away.abbr] ||= []).push(g.home.abbr); } }
+  const sos = t => { const l = (opp[t] || []).map(o => by[o]), w = sum(l, s => s.w + s.t / 2), n = sum(l, s => s.w + s.l + s.t); return div(w, n) || 0; };
+  const rows = st.map(s => ({ ...s, sos: sos(s.team), po: s.seed <= 7 })).sort((a, b) => a.po - b.po || a.pct - b.pct || a.sos - b.sos); rows.forEach((r, i) => { r.n = i + 1; }); return rows;
+}
+const recText = s => `${s.w}-${s.l}${s.t ? `-${s.t}` : ''}`, WEAK = { pts: ['scoring', 'points allowed'], epaPass: ['passing game', 'pass defence'], epaRush: ['run game', 'run defence'], sacks: ['protecting the quarterback', 'pass rush'], to: ['looking after the ball', 'taking the ball away'] };
+const weakSpots = x => x ? Object.entries(WEAK).flatMap(([k, [o, d]]) => [[o, x.or[k]], [d, x.dr[k]]]).filter(a => a[1] >= 22).sort((a, b) => b[1] - a[1]) : [];
+async function draftTeam(t, short) {
+  const Y = SEASON() + 1, [order, stats, hist, sq, tr, cur] = await Promise.all([draftOrder(), teamStats(SEASON()), tryLoad('draft_history', []), tryLoad('squads', {}), tryLoad('pick_trades', { rows: [] }), tryLoad(`draft_${Y}`, { picks: [], state: 'pre' })]);
+  const me = order.find(o => o.team === t), weak = weakSpots(stats[t]), mine = hist.filter(h => h.team === t && h.year > SEASON() - 4), made = (cur.picks || []).filter(p => p.team === t && p.name);
+  const ageOf = {}; (sq[t]?.roster || []).forEach(g => g.players.forEach(p => { ageOf[p[0]] = p[4]; }));
+  const old = [...new Map((sq[t]?.depth || []).flatMap(f => f.pos.map(([pos, l]) => l[0] && [l[0][0], { pos, name: l[0][1], age: ageOf[l[0][0]] }])).filter(a => a && a[1].age >= 30 && !['PK', 'P', 'H', 'LS', 'PR', 'KR'].includes(a[1].pos))).values()].sort((a, b) => b.age - a.age);
+  const deals = tr.rows.filter(r => r.from === t || r.to === t), slot = hist.filter(h => h.n === me?.n).sort((a, b) => b.year - a.year).slice(0, 10);
+  const li = (k, v) => `<li><span class="k">${k}</span><span>${v}</span></li>`;
+  const text = [`${TEAMS[t].name.toUpperCase()} DRAFT PREVIEW`, me ? `${recText(me)}, ${me.po ? 'in a playoff place, so their pick depends on the playoffs' : `projected pick ${me.n} on today’s standings`}` : '', '', 'WHERE THE NUMBERS ARE WEAK', ...(weak.length ? weak.map(([w, r]) => `• ${w}: ${ord(r)}`) : ['• Nothing ranks in the bottom third']), '', 'STARTERS AGED 30 OR OVER', ...(old.length ? old.map(o => `• ${o.name}, ${o.pos}, ${o.age}`) : ['• None']), '', 'RECENT PICKS', ...mine.map(h => `${h.year} R${h.r} #${h.n}: ${h.name}, ${h.pos}, ${h.college} (${plural(h.games, 'game')})`)].join('\n');
+  const core = `<ul class="points">${me ? li('Pick', me.po ? `In a playoff place, so it depends on the playoffs (${recText(me)})` : `Projected <b>${ord(me.n)}</b> on today’s standings (${recText(me)})`) : ''}${li('Weak spots', weak.length ? weak.slice(0, short ? 3 : 8).map(([w, r]) => `${w} ${rk(r)}`).join(', ') : 'Nothing ranks in the bottom third')}${li('Ageing', old.length ? old.slice(0, short ? 4 : 12).map(o => `${esc(o.name)} (${esc(o.pos)}, ${o.age})`).join(', ') : 'No starters aged 30 or over')}${deals.length ? li('Pick trades', deals.map(d => `${d.from === t ? `Sent a ${ord(d.r)}-round pick to ${d.to}` : `Got a ${ord(d.r)}-round pick from ${d.from}`}${d.cond ? ' (conditional)' : ''}`).join('; ')) : ''}</ul>`;
+  return { me, mine, made, slot, text, core };
+}
+async function draftView(arg) {
+  const Y = SEASON() + 1, ev = EVENTS.draft[Y], sub = ev ? `${ev[2]} ${Y}, ${ev[1]}. ${countdown(ev[0])}` : 'Dates not added yet.', divs = [...new Set((await tryLoad(`standings_${SEASON()}`, [])).map(s => s.div))].sort();
+  const jump = v => select('draftGo', [['', 'Go to a preview…'], ...divs.map(d => [d, `${d} preview`]), ...teamOpts().slice(1)], v, 'Team or division preview'), pickCols = [{ l: 'Pick', v: h => h.n, num: true }, { l: 'Year', v: h => h.year, num: true, h: h => h.year }, { l: 'Player', v: h => h.name, h: h => h.id ? `<a href="#player/${esc(h.id)}">${esc(h.name)}</a>` : esc(h.name) }, { l: 'Pos', v: h => h.pos }, { l: 'College', v: h => h.college }, { l: 'Games', v: h => h.games, num: true }, { l: 'Pro Bowls', v: h => h.pb, num: true }];
+  if (TEAMS[arg]) {
+    const d = await draftTeam(arg), t = TEAMS[arg]; COPY.draft = () => d.text;
+    return { title: `${t.short} draft preview`, html: head(`${logo(arg, 34)} ${esc(t.name)} draft preview`, sub, `${jump(arg)}<button class="btn" data-copy="draft">Copy as text</button><button class="btn" data-print>Print</button>`) + `<p class="noprint"><a class="btn" href="#draft">‹ Draft</a> <a class="btn" href="#team/${arg}">Team page</a></p>
+      ${d.made.length ? `<div class="panel"><h2>${Y} picks</h2><ul class="points">${d.made.map(p => `<li><span class="k">Round ${p.r}, #${p.n}</span><span>${esc(p.name)}, ${esc(p.pos)}, ${esc(p.college)}${p.rank ? ` <span class="muted small">ranked ${p.rank} by ESPN</span>` : ''}</span></li>`).join('')}</ul></div>` : ''}
+      <div class="panel"><h2>At a glance</h2>${d.core}<p class="small muted">Weak spots are team rankings of 22nd or lower this season, not a scout’s list of needs. Contracts aren’t covered, so check who is out of contract.</p></div><div class="panel"><h2>Their last four drafts</h2>${table('dt', pickCols, d.mine, { rank: false, sort: 1 })}</div>${d.me && !d.me.po && d.slot.length ? `<div class="panel"><h2>Who went at pick ${d.me.n} before</h2>${table('ds', [...pickCols.slice(1, 3), { l: 'Team', v: h => h.team }, ...pickCols.slice(3)], d.slot, { rank: false, sort: 0 })}</div>` : ''}` };
+  }
+  if (divs.includes(arg)) {
+    const ts = (await tryLoad(`standings_${SEASON()}`, [])).filter(s => s.div === arg).map(s => s.team), all = await Promise.all(ts.map(t => draftTeam(t, true))); COPY.draft = () => all.map(d => d.text).join('\n\n\n');
+    return { title: `${arg} draft preview`, html: head(`${esc(arg)} draft preview`, sub, `${jump(arg)}<button class="btn" data-copy="draft">Copy as text</button><button class="btn" data-print>Print</button>`) + `<p class="noprint"><a class="btn" href="#draft">‹ Draft</a></p><div class="cols">${ts.map((t, i) => `<div class="panel"><h2>${logo(t, 26)} <a href="#draft/${t}">${esc(TEAMS[t].name)}</a></h2>${all[i].core}<h3 style="margin:12px 0 4px">Last year’s class</h3><div class="small">${all[i].mine.filter(h => h.year === SEASON()).map(h => `${h.n}. ${esc(h.name)} <span class="muted">${esc(h.pos)}, ${plural(h.games, 'game')}</span>`).join('<br>') || 'No picks'}</div></div>`).join('')}</div>` };
+  }
+  const [cur, prev, order, tr, cb, cb0] = await Promise.all([tryLoad(`draft_${Y}`, { picks: [], state: 'pre' }), tryLoad(`draft_${Y - 1}`, { picks: [] }), draftOrder(), tryLoad('pick_trades', { rows: [] }), tryLoad(`combine_${Y}`, []), tryLoad(`combine_${Y - 1}`, [])]);
+  const live = cur.state === 'in', done = cur.picks.some(p => p.name), res = done ? cur : prev, R = res.picks.filter(p => p.name), combineRows = cb.length ? cb : cb0, tab = UI.draftTab, first = tr.rows.filter(r => r.r === 1);
+  if (live) after(() => { delete files[`draft_${Y}`]; });
+  const gap = p => p.rank ? p.n - p.rank : null, top = R.filter(p => p.rank && p.rank <= 150), steals = [...top].filter(p => gap(p) > 0).sort((a, b) => gap(b) - gap(a)).slice(0, 6), reach = R.filter(p => p.rank && p.n <= 100 && gap(p) < 0).sort((a, b) => gap(a) - gap(b)).slice(0, 6);
+  const tag = l => `<ul class="points">${l.map(p => `<li><span class="k">Pick ${p.n}</span><span>${logo(p.team, 18)} ${esc(p.name)}, ${esc(p.pos)} <span class="muted small">ranked ${p.rank}</span></span></li>`).join('')}</ul>`;
+  const body = tab === 'results' ? `${R.length ? `<div class="cols"><div class="panel"><h2>Fell furthest</h2>${steals.length ? tag(steals) : empty('Nobody yet.')}</div><div class="panel"><h2>Taken earliest against their ranking</h2>${reach.length ? tag(reach) : empty('Nobody yet.')}</div></div>` : ''}<div class="panel"><h2>${res.year || Y - 1} picks</h2>${table('dr', [{ l: 'Pick', v: p => p.n, num: true, asc: true }, { l: 'Rd', v: p => p.r, num: true, asc: true }, { l: 'Team', v: p => p.team, h: p => `<a class="nowrap" href="#draft/${esc(p.team)}">${logo(p.team, 18)} ${esc(p.team)}</a>` }, { l: 'Player', v: p => p.name }, { l: 'Pos', v: p => p.pos }, { l: 'College', v: p => p.college }, { l: 'ESPN rank', v: p => p.rank, num: true, asc: true }, { l: 'Against rank', t: 'Plus: picked later than ranked. Minus: picked earlier.', v: gap, num: true, h: p => gap(p) == null ? '–' : signed(gap(p)) }], R, { rank: false, sort: 0, asc: true, limit: 40 })}</div>`
+    : tab === 'combine' ? `<div class="panel"><h2>${cb.length ? Y : Y - 1} combine</h2>${table('cb', [{ l: 'Player', v: p => p.name }, { l: 'Pos', v: p => p.pos }, { l: 'College', v: p => p.school }, { l: 'Height', v: p => p.ht }, { l: 'Weight', v: p => p.wt, num: true }, { l: '40 yards', v: p => p.forty, num: true, dp: 2, asc: true }, { l: 'Bench', v: p => p.bench, num: true }, { l: 'Vertical', v: p => p.vert, num: true, dp: 1 }, { l: 'Broad jump', v: p => p.broad, num: true }, { l: '3-cone', v: p => p.cone, num: true, dp: 2, asc: true }, { l: 'Shuttle', v: p => p.shuttle, num: true, dp: 2, asc: true }], combineRows, { sort: 5, asc: true, limit: 50 })}</div>`
+    : `<div class="cols"><div class="panel"><h2>Projected first round</h2><table><thead><tr><th>Pick</th><th>Team</th><th class="r">W-L</th><th class="r" title="Opponents' combined win percentage; the lower one picks first in a tie">Schedule</th></tr></thead><tbody>${order.map(o => `${o.n === order.filter(x => !x.po).length + 1 ? '<tr><td colspan="4" class="small orange">In a playoff place: these are settled by how far each team goes</td></tr>' : ''}<tr><td class="${o.po ? 'muted' : ''}">${o.po ? '–' : o.n}</td><td><a class="nowrap" href="#draft/${o.team}">${logo(o.team)} ${esc(TEAMS[o.team].short)}</a></td><td class="r">${recText(o)}</td><td class="r muted">${o.sos.toFixed(3).replace(/^0/, '')}</td></tr>`).join('')}</tbody></table></div>
+      <div><div class="panel"><h2>How to read this</h2><p>If the season ended today. It lists each team’s own pick, so check the trades below before saying who is on the clock.</p></div><div class="panel"><h2>First-round picks traded</h2>${first.length ? `<ul class="points">${first.map(r => `<li><span class="k">${shortDate(r.date)} ${r.date.slice(0, 4)}</span><span>${logo(r.from, 18)} ${esc(TEAMS[r.from]?.short || r.from)} sent a ${Y} first to the ${logo(r.to, 18)} ${esc(TEAMS[r.to]?.short || r.to)}${r.cond ? ' (conditional)' : ''}</span></li>`).join('')}</ul>` : empty('None recorded.')}<p class="small muted">The trade records run to ${tr.through ? `${shortDate(tr.through)} ${tr.through.slice(0, 4)}` : 'an unknown date'}, so newer trades are missing. A team holding two firsts may have passed on either one.</p></div>
+      <div class="panel"><h2>Previews by division</h2><div class="row">${divs.map(d => `<a class="btn" href="#draft/${esc(d)}">${esc(d)}</a>`).join('')}</div></div></div></div>`;
+  return { title: 'Draft', refresh: live, html: head(`${Y} NFL Draft`, `${sub}${live ? ' <b class="red">● Under way</b>, picks update about every 15 minutes' : ''}`, jump('')) + `<div class="row" style="margin-bottom:14px">${pick('draftTab', [['order', 'Order'], ['results', `${res.year || Y - 1} picks`], ['combine', `${cb.length ? Y : Y - 1} combine`]], tab)}</div>${body}` };
+}
+
+// ── show planner ───────────────────────────────────────────────────────────
+async function showsView() {
+  const [ls, lw] = await lastReviewWeek(), [all, now, pins, order, miles] = await Promise.all([reviewData(ls, lw), weekGames(SEASON(), META.current_week), getAll('pinned'), draftOrder(), milestones()]), Y = SEASON() + 1;
+  const mnf = all[all.length - 1], ours = OUR_TEAMS.map(([t]) => all.find(x => x.g.home.abbr === t || x.g.away.abbr === t)).filter((x, i, a) => x && x !== mnf && a.indexOf(x) === i), pin = now.filter(g => pins.some(p => p.game_id === g.id)), sc = x => `${x.g.away.short} ${x.g.away.score}, ${x.g.home.short} ${x.g.home.score}`, L = (h, t) => `<a href="#${h}">${esc(t)}</a>`;
+  COPY.av = () => [`AV CLUB RUNNING ORDER: ${weekName(lw).toUpperCase()}`, '', ...(mnf ? [`1. LAST GAME: ${sc(mnf)}`, ...mnf.pts.slice(0, 5).map(p => `• ${p.t}`), ''] : []), '2. OUR TEAMS', ...ours.map(x => `• ${sc(x)}. ${x.pts[0]?.t || ''}`), '', '3. ALSO THIS WEEK', ...all.filter(x => x !== mnf && !ours.includes(x)).sort((a, b) => (b.pts[0]?.w || 0) - (a.pts[0]?.w || 0)).slice(0, 5).map(x => `• ${sc(x)}. ${x.pts[0]?.t || ''}`), '', '4. TOPIC', '• '].join('\n');
+  const previewText = await (async () => { const list = pin.length ? pin : now.filter(g => g.state === 'pre'), t = await Promise.all(list.map(async g => [`${g.away.short} at ${g.home.short}, ${when(g)}${lineText(g) ? `, ${lineText(g)}` : ''}`.toUpperCase(), ...(await talkingPoints(g)).slice(0, pin.length ? 6 : 2).map(p => `• ${p.t}`), ''])); return [`${weekName(META.current_week).toUpperCase()} PREVIEW`, '', ...t.flat(), 'MILESTONES', ...miles.slice(0, 6).map(m => `• ${mileText(m)}`)].join('\n'); })(); // ready before the click: Safari only allows copying straight away
+  COPY.preview = () => previewText;
+  const card = (t, sub, steps, btn = '') => `<div class="panel"><h2>${t}</h2><p class="muted small" style="margin-top:0">${sub}</p><ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>${btn ? `<div class="row" style="margin-top:12px">${btn}</div>` : ''}</div>`;
+  return { title: 'Show Planner', html: head('Show planner', 'Pick the show you’re making. Each one opens the right pages in order.') + `<div class="cols">
+    <div>${card('AV Club', `Shane, Craig and Ben. ${weekName(lw)} is ready to review.`, [mnf ? `Start with the last game: ${L(`game/${mnf.g.id}`, sc(mnf))}` : 'The last game will appear here', `Scan the whole week in the ${L(`review/${ls}-${lw}`, 'week review')}`, `Check who’s in and out in the ${L('standings', 'standings')}`, `Settle an argument with ${L('compare', 'player comparison')}`], '<button class="btn on" data-copy="av">Copy a running order</button>')}
+      ${card('Preview show', pin.length ? `${plural(pin.length, 'game')} pinned for ${weekName(META.current_week)}.` : `Pin your games on This Week with ☆ and this fills itself in.`, [...(pin.length ? pin.map(g => `${L(`game/${g.id}`, `${g.away.short} at ${g.home.short}`)}, ${esc(when(g))}`) : [`Choose your games on ${L('week', 'This Week')}`]), `Check late ${L('injuries', 'injury news')}`, `Look for ${L('milestones', 'milestones in reach')}`], '<button class="btn on" data-copy="preview">Copy a running order</button>')}
+      ${card('Free Agency Frenzy', 'March. Contracts and signings aren’t in the data, so use this for the football case.', [`Search the player and press Copy guest sheet for their numbers`, `See what a team lacks on its ${L('draft', 'draft preview')}`, `Follow signings in ${L('news', 'the news')}`])}</div>
+    <div>${card('Super Bowl', 'The preview show and Radio Row.', [`Open the ${L('superbowl', 'Super Bowl hub')} for the contenders and the history`, 'Once the teams are set, the hub links to the full prep sheet', 'For Radio Row guests, search the player and press Copy guest sheet', 'After the game, its page turns into the review'])}
+      ${card(`${Y} draft previews`, 'Team by team, or a division at a time.', [`See the ${L('draft', 'projected order')}`, `Division previews: ${[...new Set(order.map(o => o.div))].sort().map(d => L(`draft/${d}`, d)).join(', ')}`, `Our teams: ${OUR_TEAMS.map(([t]) => L(`draft/${t}`, TEAMS[t].short)).join(', ')}`])}
+      ${card('Draft night and recap', 'First-round reaction, then the full recap.', [`Open ${L('draft', 'Draft')} and choose the picks tab. It updates about every 15 minutes during the draft`, '“Fell furthest” and “Taken earliest” give you the surprises', 'Each team’s preview page then lists who they took'])}</div></div>` };
 }
 
 // ── standings ──────────────────────────────────────────────────────────────
@@ -701,12 +921,12 @@ async function teamView(abbr) {
   const s = st.find(x => x.team === abbr), x = stats[abbr], next = sched.find(g => g.state !== 'post'), mine = await teamPlayers(sp.season, abbr);
   after(() => squadPanel(abbr, 'depth'));
   const tile = (l, v, r) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div>${r || ''}</div>`;
-  return { title: t.name, html: `<div class="head"><div class="row">${logo(abbr, 68)}<div><h1>${esc(t.name)}</h1><div class="muted">${s ? `${s.w}-${s.l}${s.t ? `-${s.t}` : ''}, ${esc(s.div)}, ${s.conf} seed ${s.seed}${s.clinchText ? `. ${esc(s.clinchText)}` : ''}` : ''}</div></div></div>${next && next.home.abbr !== 'TBD' ? `<a class="btn on" href="#game/${next.id}">Next: ${next.home.abbr === abbr ? `v ${esc(next.away.short)}` : `at ${esc(next.home.short)}`}, ${dayTime(next.date)}</a>` : ''}</div>
+  return { title: t.name, html: `<div class="head"><div class="row">${logo(abbr, 68)}<div><h1>${esc(t.name)}</h1><div class="muted">${s ? `${s.w}-${s.l}${s.t ? `-${s.t}` : ''}, ${esc(s.div)}, ${s.conf} seed ${s.seed}${s.clinchText ? `. ${esc(s.clinchText)}` : ''}` : ''}</div></div></div>${next && next.home.abbr !== 'TBD' ? `<a class="btn on" href="#game/${next.id}">Next: ${next.home.abbr === abbr ? `v ${esc(next.away.short)}` : `at ${esc(next.home.short)}`}, ${when(next)}</a>` : ''}</div>
     <div class="tiles" style="margin-bottom:16px">${x ? tile('Points scored', fmt(x.o.pts, 1), rk(x.or.pts)) + tile('Points allowed', fmt(x.d.pts, 1), rk(x.dr.pts)) + tile('Pass offence, EPA', fmt(x.o.epaPass, 2), rk(x.or.epaPass)) + tile('Pass defence, EPA', fmt(x.d.epaPass, 2), rk(x.dr.epaPass)) + tile('Run offence, EPA', fmt(x.o.epaRush, 2), rk(x.or.epaRush)) + tile('Run defence, EPA', fmt(x.d.epaRush, 2), rk(x.dr.epaRush)) + tile('Turnover margin', signed(x.margin), rk(x.mr)) : ''}${tile('Against the spread', bet.atsText)}${tile('Over/under', bet.ouText)}</div>
-    <div class="cols"><div><div class="panel"><h2>${S} schedule</h2><table><tbody>${sched.map(g => { const h = g.home.abbr === abbr, me = h ? g.home : g.away, o = h ? g.away : g.home; return `<tr><td class="muted nowrap">${g.week <= 18 ? `Wk ${g.week}` : esc(weekName(g.week))}</td><td class="nowrap">${h ? 'v' : 'at'} ${logo(o.abbr, 18)} <a href="#team/${o.abbr}">${esc(o.short)}</a></td><td>${g.state === 'pre' ? `<span class="muted">${dayTime(g.date)}</span>` : `<b class="${me.win ? 'green' : o.win ? 'red' : ''}">${me.win ? 'W' : o.win ? 'L' : g.state === 'in' ? 'Live' : 'T'} ${me.score}-${o.score}</b>`}</td><td class="r"><a class="muted" href="#game/${g.id}">Open ›</a></td></tr>`; }).join('') || `<tr><td>${empty('No schedule yet.')}</td></tr>`}</tbody></table></div></div>
+    <div class="cols"><div><div class="panel"><h2>${S} schedule</h2><table><tbody>${sched.map(g => { const h = g.home.abbr === abbr, me = h ? g.home : g.away, o = h ? g.away : g.home; return `<tr><td class="muted nowrap">${g.week <= 18 ? `Wk ${g.week}` : esc(weekName(g.week))}</td><td class="nowrap">${h ? 'v' : 'at'} ${logo(o.abbr, 18)} <a href="#team/${o.abbr}">${esc(o.short)}</a></td><td>${g.state === 'pre' ? `<span class="muted">${when(g)}</span>` : `<b class="${me.win ? 'green' : o.win ? 'red' : ''}">${me.win ? 'W' : o.win ? 'L' : g.state === 'in' ? 'Live' : 'T'} ${me.score}-${o.score}</b>`}</td><td class="r"><a class="muted" href="#game/${g.id}">Open ›</a></td></tr>`; }).join('') || `<tr><td>${empty('No schedule yet.')}</td></tr>`}</tbody></table></div></div>
     <div><div class="panel"><h2>${sp.season} leaders</h2>${mine.length ? starTable(mine) : empty('No stats yet.')}</div><div class="panel"><h2>Injuries <span class="small muted">${updatedNote('injuries')}</span></h2>${injList(inj[abbr])}</div></div></div>
     <div class="panel"><div class="row between" style="margin-bottom:8px"><h2>Squad <span class="small muted">${updatedNote('squads')}</span></h2><div class="row"><button class="btn on" data-squad="depth" data-team="${abbr}">Depth chart</button><button class="btn" data-squad="roster" data-team="${abbr}">Full roster</button></div></div><div id="squad">${empty('Loading…')}</div></div>
-    ${(n => n.length ? `<div class="panel"><h2>In the news</h2>${n.map(newsItem).join('')}</div>` : '')(news.filter(n => n.teams.includes(abbr)).slice(0, 8))}` };
+    ${(n => n.length ? `<div class="panel"><h2>In the news</h2>${n.map(newsItem).join('')}</div>` : '')(news.filter(n => n.teams.length <= 4 && n.teams.includes(abbr)).slice(0, 8))}` };
 }
 async function squadPanel(abbr, view) {
   const el = $('#squad'); if (!el) return;
@@ -741,7 +961,10 @@ async function playerView(id) {
   const tot = {}; let since;
   if (p.career || p.now) CAREER_KEYS.forEach(k => { tot[k] = (p.career?.[k] || 0) + (p.now ? statOf(p.now, k) : 0); const cur = p.now ? statOf(p.now, k) : 0; tot[k + 'b'] = cur > (p.career?.[k + '_best'] || 0) ? [cur, S] : [p.career?.[k + '_best'] || 0, p.career?.[k + '_year']]; });
   since = p.career?.first;
-  return { title: p.name, html: `<div class="head"><div class="row" style="gap:16px">${shot(p, 130)}<div><h1>${esc(p.name)}</h1><div>${logo(p.team)} <a href="#team/${esc(p.team)}">${esc(TEAMS[p.team]?.name || p.team)}</a> · ${esc(p.pos)}${p.active ? '' : ` · last season ${p.career?.last}`}</div><div class="muted small">${esc(bioLine(p))}</div>${hurt ? `<div style="margin-top:6px">${injTag(hurt.status)} <span class="small muted">${esc(injNote(hurt))}</span></div>` : ''}</div></div><a class="btn" href="#compare/${esc(id)}">Compare</a></div>
+  COPY.guest = () => [p.name.toUpperCase(), `${TEAMS[p.team]?.name || p.team}, ${p.pos}${p.active ? '' : `, last season ${p.career?.last}`}`, bioLine(p), hurt ? `Injury: ${hurt.status}${injNote(hurt) ? `, ${injNote(hurt)}` : ''}` : '', '',
+    ...(p.now ? [`${S} SEASON`, ...cols.map(k => `${PCOL[k][3]}: ${fmt(PCOL[k][1](p.now), PCOL[k][2])}`), ''] : []), ...(mine.length ? ['MILESTONES IN REACH', ...mine.map(m => `• ${mileText(m)}`), ''] : []),
+    ...(CAREER_KEYS.some(k => tot[k] > 0) ? ['CAREER, REGULAR SEASON', ...CAREER_KEYS.filter(k => tot[k] > 0).map(k => `${CAREER_LABEL[k]}: ${auto(Math.round(tot[k] * 10) / 10)} (best season ${auto(tot[k + 'b'][0])} in ${tot[k + 'b'][1]})`), since === 1999 ? 'Data starts in 1999, so earlier seasons are not counted.' : ''] : [])].filter((x, i, a) => x || a[i - 1]).join('\n');
+  return { title: p.name, html: `<div class="head"><div class="row" style="gap:16px">${shot(p, 130)}<div><h1>${esc(p.name)}</h1><div>${logo(p.team)} <a href="#team/${esc(p.team)}">${esc(TEAMS[p.team]?.name || p.team)}</a> · ${esc(p.pos)}${p.active ? '' : ` · last season ${p.career?.last}`}</div><div class="muted small">${esc(bioLine(p))}</div>${hurt ? `<div style="margin-top:6px">${injTag(hurt.status)} <span class="small muted">${esc(injNote(hurt))}</span></div>` : ''}</div></div><div class="row noprint"><button class="btn" data-copy="guest">Copy guest sheet</button><a class="btn" href="#compare/${esc(id)}">Compare</a></div></div>
     ${p.now ? `<h2 style="margin-bottom:8px">${S} season</h2><div class="tiles" style="margin-bottom:16px">${cols.map(k => `<div class="tile"><div class="l">${PCOL[k][3]}</div><div class="v">${fmt(PCOL[k][1](p.now), PCOL[k][2])}</div>${noRank.includes(k) || !rank(k) || rank(k) > 32 ? '' : rk(rank(k))}</div>`).join('')}</div>` : p.active ? warn(`No ${S} stats for ${esc(p.name)}.`) : ''}
     ${mine.length ? `<div class="panel"><h2>Milestones in reach</h2><ul class="points">${mine.map(m => `<li>${esc(mileText(m))}</li>`).join('')}</ul></div>` : ''}
     <div class="cols"><div>${log(w1, S)}${log(w0, S - 1)}</div>${Object.keys(tot).length ? `<div class="panel"><h2>Career, regular season</h2><table><thead><tr><th>Stat</th><th class="r">Total</th><th class="r">Best season</th></tr></thead><tbody>${CAREER_KEYS.filter(k => tot[k] > 0).map(k => `<tr><td style="text-transform:capitalize">${CAREER_LABEL[k]}</td><td class="r"><b>${auto(Math.round(tot[k] * 10) / 10)}</b></td><td class="r orange">${auto(tot[k + 'b'][0])} <span class="muted">(${tot[k + 'b'][1]})</span></td></tr>`).join('')}</tbody></table>${since === 1999 ? '<p class="small muted">Data starts in 1999, so earlier seasons are not counted.</p>' : ''}</div>` : ''}</div>` };
@@ -824,29 +1047,30 @@ async function doSearch() {
 }
 
 // ═══ APP ══════════════════════════════════════════════════════════════════
-const VIEWS = { week: weekView, game: gameView, standings: standingsView, stats: statsView, teamstats: teamStatsView, injuries: injuriesView, news: newsView, milestones: milestonesView, teams: teamsView, team: teamView, player: playerView, compare: compareView, records: recordsView, notes: notesView };
+const VIEWS = { week: weekView, game: gameView, standings: standingsView, stats: statsView, teamstats: teamStatsView, injuries: injuriesView, news: newsView, milestones: milestonesView, teams: teamsView, team: teamView, player: playerView, compare: compareView, records: recordsView, notes: notesView, shows: showsView, review: reviewView, superbowl: superBowlView, draft: draftView };
 const TAB_OF = { game: 'week', team: 'teams', player: 'stats' }, COPY = {};
 let queue = [], renderN = 0, shouldRefresh = false;
 const after = fn => queue.push(fn); // runs once the page is on screen
 async function render(keepScroll = true) {
   const [name, ...rest] = decodeURIComponent(location.hash.slice(1) || 'week').split('/'), view = VIEWS[name] ? name : 'week', n = ++renderN;
-  $('#nav').innerHTML = NAV.map(([k, l]) => { const on = (TAB_OF[view] || view) === k; return `<a href="#${k}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${l}</a>`; }).join('');
+  $('#nav').innerHTML = NAV.map(([k, l]) => { const on = (TAB_OF[view] || view) === k; return `<a href="#${k}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${l}</a>${k === 'draft' ? '<span class="nav-gap"></span>' : ''}`; }).join('');
   const nav = $('#nav'), on = $('#nav .active'); if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + on.clientWidth / 2;
   if (!keepScroll) app.innerHTML = empty('Loading…');
   queue = [];
   try {
     const v = await VIEWS[view](rest.join('/')); if (n !== renderN) return;
-    app.innerHTML = v.html; document.title = `${v.title} — Irish NFL Show`; shouldRefresh = !!v.refresh;
+    app.innerHTML = v.html; app.classList.toggle('review-print', !!v.compact); document.title = `${v.title} — Irish NFL Show`; shouldRefresh = !!v.refresh;
     if (!keepScroll) window.scrollTo(0, 0);
     queue.splice(0).forEach(f => f());
   } catch (e) { console.error(e); if (n === renderN) app.innerHTML = empty('Something went wrong loading this page.') + '<p class="c"><button class="btn" data-retry>Try again</button></p>'; }
 }
 async function ticker() {
   const g = (await weekGames(SEASON(), META.current_week).catch(() => [])).filter(g => g.home.abbr !== 'TBD');
-  const h = g.map(g => `<a href="#game/${g.id}">${g.state === 'in' ? '<span class="red">●</span> ' : ''}<b>${g.away.abbr}${g.state === 'pre' ? '' : ' ' + g.away.score}</b> ${g.state === 'pre' ? 'at' : '–'} <b>${g.home.abbr}${g.state === 'pre' ? '' : ' ' + g.home.score}</b> ${g.state === 'pre' ? dt(g.date, { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : esc(g.detail)}</a>`).join('');
+  const h = g.map(g => `<a href="#game/${g.id}">${g.state === 'in' ? '<span class="red">●</span> ' : ''}<b>${g.away.abbr}${g.state === 'pre' ? '' : ' ' + g.away.score}</b> ${g.state === 'pre' ? 'at' : '–'} <b>${g.home.abbr}${g.state === 'pre' ? '' : ' ' + g.home.score}</b> ${g.state === 'pre' ? g.tbd ? 'TBC' : dt(g.date, { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : esc(g.detail)}</a>`).join('');
   $('#ticker').innerHTML = h ? h + h.replace(/<a /g, '<a aria-hidden="true" tabindex="-1" ') : 'No games this week';
 }
-const SET = { week: v => go(`week/${$('[data-set=weekSeason]').value}-${v}`), weekSeason: v => go(`week/${v}-${+v === SEASON() ? META.current_week : 18}`), standSeason: v => go(`standings/${v}`), statSeason: v => go(`stats/${v}`), teamSeason: v => go(`teamstats/${v}`), recSeason: v => go(`records/${v}`),
+const SET = { week: v => go(`week/${$('[data-set=weekSeason]').value}-${v}`), reviewWeek: v => go(`review/${v}`), draftGo: v => go(v ? `draft/${v}` : 'draft'),
+  weekSeason: v => go(`week/${v}-${+v === SEASON() ? META.current_week : 18}`), standSeason: v => go(`standings/${v}`), statSeason: v => go(`stats/${v}`), teamSeason: v => go(`teamstats/${v}`), recSeason: v => go(`records/${v}`),
   from: v => { UI.from = +v; UI.to = Math.max(UI.to, UI.from); render(); }, to: v => { UI.to = +v; UI.from = Math.min(UI.from, UI.to); render(); }, form: v => { UI.form = +v; render(); }, injTeam: v => { UI.injTeam = v; if (location.hash === '#injuries') render(); else go('injuries'); } };
 const go = h => { location.hash = h; };
 const set = (k, v) => SET[k] ? SET[k](v) : (UI[k] = v, render());
@@ -858,6 +1082,7 @@ document.addEventListener('click', async e => {
   if (t.closest('#qres')) { $('#qres').innerHTML = ''; $('#q').value = ''; }
   if (t.tagName === 'BUTTON' && d.set) set(d.set, d.val);
   else if (d.sort) { const [id, i] = d.sort.split(':'), T = TABLES[id], c = T.cols[+i]; if (T.sort === +i) T.asc = !T.asc; else { T.sort = +i; T.asc = c.asc ?? !c.num; } $(`#tb-${id}`).innerHTML = tableHTML(id); $(`[data-sort="${d.sort}"]`)?.focus(); }
+  else if (d.jump) document.getElementById(d.jump)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   else if (d.tsv) copy(tsv(d.tsv), 'Table copied');
   else if (d.more) { TABLES[d.more].limit = 0; $(`#tb-${d.more}`).innerHTML = tableHTML(d.more); }
   else if (d.copy) copy(COPY[d.copy]());
@@ -891,7 +1116,7 @@ document.addEventListener('keydown', e => {
 window.addEventListener('hashchange', async () => { await flushNotes(); render(false); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushNotes(); });
 
-function theme(t) { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'light' ? 'Dark mode' : 'Light mode'; }
+function theme(t) { document.documentElement.dataset.theme = t; document.querySelectorAll('.logo-img').forEach(i => { i.src = i.src.replace(/nfl\/500(-dark)?\//, `nfl/${logoSet()}/`); }); $('#theme').textContent = t === 'light' ? 'Dark mode' : 'Light mode'; }
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; theme(t); put('meta', { key: 'theme', value: t }).catch(() => {}); };
 const clock = () => { $('#clock').textContent = dayTime(Date.now()); };
 
