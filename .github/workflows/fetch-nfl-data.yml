@@ -2,23 +2,32 @@ name: Fetch NFL Data
 
 on:
   schedule:
-    - cron: '0 7 * * *'
+    # In season: every 4 hours, so injuries, lines and news stay fresh through the day
+    - cron: '23 3,7,11,15,19,23 * 1,2,9-12 *'
+    # Out of season: once a day
+    - cron: '23 7 * 3-8 *'
   workflow_dispatch:
     inputs:
       season:
         description: 'Season year (e.g. 2025). Leave blank to auto-detect.'
         required: false
 
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-nfl-data
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -37,4 +46,3 @@ jobs:
           file_pattern: 'data/**'
           commit_user_name: 'Irish NFL Bot'
           commit_user_email: 'bot@irish-nfl-show.app'
-          push_options: '--force-with-lease'
