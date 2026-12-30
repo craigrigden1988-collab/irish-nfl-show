@@ -50,6 +50,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{t
 tr:last-child td{border-bottom:0}tbody tr:hover td{background:var(--panel2)}td.r{white-space:nowrap}th button{background:none;border:0;padding:0;cursor:pointer;color:inherit}th button:hover,th.on button{color:var(--orange)}
 .rank{display:inline-block;min-width:42px;text-align:center;font-size:14px;font-weight:600;padding:1px 6px;background:var(--panel2);color:var(--muted)}.rank.good{background:var(--good);color:var(--green)}.rank.bad{background:var(--bad);color:var(--red)}
 .tag{font-size:13px;font-weight:600;padding:2px 8px;background:var(--panel2);white-space:nowrap}
+.tag.short{background:var(--orange);color:var(--on-orange)}
 .points{margin:0;padding:0;list-style:none}.points li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;font-size:17px}.points li:last-child{border:0}.points .k{flex:none;width:108px;color:var(--orange);font:italic 700 19px/1.35 var(--cond)}.points li>span:last-child{min-width:0;overflow-wrap:anywhere}.points .small.nowrap{white-space:normal}
 .vs td:first-child,.vs th:first-child{width:32%}.vs td:last-child,.vs th:last-child{width:32%;text-align:right}
 .chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart .tip{position:absolute;top:0;transform:translateX(-50%);background:var(--panel2);padding:4px 9px;font-size:14px;white-space:nowrap;pointer-events:none;display:none}
@@ -526,8 +527,23 @@ function gameBar(g, x) {
   const meta = pre ? `${lineText(g) ? `<span>${lineText(g)}</span>` : ''}${wxSlot(g)}${real(g) ? `<br>Out or in doubt: ${g.away.abbr} ${out(g.away.abbr)}, ${g.home.abbr} ${out(g.home.abbr)}` : ''}` : g.leaders.filter(l => PERF[l.cat]).slice(0, 2).map(l => `${esc(l.who)} ${esc(l.val)}`).join('<br>');
   return `${vsb(g, esc(g.tv || ''))}<div class="ft"><div><p>${esc(say)}</p><div class="meta">${meta}</div></div>${real(g) ? `<a class="btn" href="#game/${g.id}">${pre ? 'Prep sheet' : g.state === 'in' ? 'Live' : 'Review'}</a>` : ''}${pinBtn(g, x)}</div>`;
 }
-const STARS = [['py', p => fmt(p.passing_yards), 'passing yards', p => `${p.passing_tds} TD, ${p.passing_interceptions} INT`], ['ry', p => fmt(p.rushing_yards), 'rushing yards', p => `${p.carries} carries, ${p.rushing_tds} TD`], ['rcy', p => fmt(p.receiving_yards), 'receiving yards', p => `${p.receptions} catches, ${p.receiving_tds} TD`], ['sacks', p => auto(p.def_sacks), 'sacks', p => `${tackles(p)} tackles`], ['tkl', p => tackles(p), 'tackles', p => `${auto(p.def_sacks)} sacks`]];
-const starCard = (p, [, n, unit, line], espn) => `<a class="plr" href="#player/${esc(p.id)}" style="${tcol(p.team)}"><div class="n">${n(p)}</div><div>${unit}</div><h3>${esc(p.name)}</h3><div class="small">${line(p)}</div>${espn ? `<img class="face" src="https://a.espncdn.com/i/headshots/nfl/players/full/${esc(espn)}.png" alt="" width="240" height="175" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</a>`;
+// [value, unit, detail line, tie-break]. The best in each goes on a card; someone already shown gives way to the next player down, marked 2nd, 3rd...
+const STARS = [
+  [p => p.passing_yards, 'passing yards', p => `${p.passing_tds} TD, ${p.passing_interceptions} INT`, p => p.passing_tds],
+  [p => p.rushing_yards, 'rushing yards', p => `${p.carries} carries, ${p.rushing_tds} TD`, p => p.rushing_tds],
+  [p => p.receiving_yards, 'receiving yards', p => `${p.receptions} catches, ${p.receiving_tds} TD`, p => p.receiving_tds],
+  [p => p.rushing_tds + p.receiving_tds, 'touchdowns', p => `${p.rushing_tds} rushing, ${p.receiving_tds} receiving`, p => p.rushing_yards + p.receiving_yards],
+  [p => p.receptions, 'catches', p => `${p.receiving_yards} yards, ${p.targets} targets`, p => p.receiving_yards],
+  [p => p.def_sacks, 'sacks', p => plural(tackles(p), 'tackle'), tackles],
+  [tackles, 'tackles', p => plural(p.def_tackles_for_loss, 'tackle') + ' for loss', p => p.def_tackles_for_loss],
+  [p => p.def_interceptions, 'interceptions', p => `${p.def_pass_defended} ${p.def_pass_defended === 1 ? 'pass' : 'passes'} defended`, p => p.def_pass_defended],
+  [p => p.def_tackles_for_loss, 'tackles for loss', p => `${plural(tackles(p), 'tackle')}, ${auto(p.def_sacks)} ${p.def_sacks === 1 ? 'sack' : 'sacks'}`, tackles],
+  [p => p.fg_made, 'field goals', p => `${p.fg_made} from ${p.fg_att}`, p => -p.fg_att]];
+function weekStars(rows) {
+  const used = new Set();
+  return STARS.flatMap(c => { const [val, , , tie] = c, p = rows.filter(r => val(r) > 0 && !used.has(r.id)).sort((a, b) => val(b) - val(a) || tie(b) - tie(a))[0]; if (!p) return []; used.add(p.id); return [[p, c, 1 + rows.filter(r => val(r) > val(p)).length]]; });
+}
+const starCard = ([p, [val, unit, line], n], espn) => `<a class="plr" href="#player/${esc(p.id)}" style="${tcol(p.team)}"><div class="n">${auto(val(p))}</div><div>${val(p) === 1 ? unit.replace(/s\b/, '') : unit}${n > 1 ? ` (${ord(n)} best)` : ''}</div><h3>${esc(p.name)}</h3><div class="small">${line(p)}</div>${espn ? `<img class="face" src="https://a.espncdn.com/i/headshots/nfl/players/full/${esc(espn)}.png" alt="" width="240" height="175" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</a>`;
 
 async function weekView(arg) {
   const [s, w] = (arg || '').split('-').map(Number), season = w ? s : SEASON(), week = w || META.current_week;
@@ -555,7 +571,7 @@ async function weekView(arg) {
     + (games.offline ? warn(`Live scores aren't reachable right now. Showing the copy saved ${esc(dayTime(META.updated[`schedule_${season}`] || META.generated_at))}.`) : '')
     + (pinned.length ? `<div class="slot">★ Pinned for the show</div><div class="bars">${pinned.map(card).join('')}</div>` : '') + (days.length ? rows : pinned.length ? '' : empty(week > 18 ? 'These matchups aren’t set yet.' : 'No games found for this week.'))
     + (byes.length ? `<p class="muted">On a bye: ${byes.map(t => `<a href="#team/${t}">${logo(t, 24)} ${esc(TEAMS[t].short)}</a>`).join(', ')}</p>` : '')
-    + (lastWeek ? `<div class="head" style="margin-top:44px"><h1>${weekName(lastWeek)} stars</h1><button class="btn" data-go-week="${lastWeek}" data-season="${season}">All ${weekName(lastWeek)} stats</button></div><div class="plrs">${STARS.map(c => { const p = topBy(lw, c[0], 1)[0]; return p ? starCard(p, c, espn[p.id]) : ''; }).join('')}</div>` : '')
+    + (lastWeek ? `<div class="head" style="margin-top:44px"><h1>${weekName(lastWeek)} stars</h1><button class="btn" data-go-week="${lastWeek}" data-season="${season}">All ${weekName(lastWeek)} stats</button></div><div class="plrs">${weekStars(lw).map(x => starCard(x, espn[x[0].id])).join('')}</div>` : '')
     + (isNow && news.length ? `<div class="panel" style="margin-top:30px"><div class="row between"><h2>Latest news</h2><a class="btn" href="#news">All news</a></div><div class="newsgrid">${news.slice(0, 8).map(newsItem).join('')}</div></div>` : '') };
 }
 
@@ -926,22 +942,24 @@ function bioLine(p) {
 }
 const MIXED = { ry: 'RUSH', rtd: 'RUSH TD', rec: 'REC', rcy: 'REC YDS', rctd: 'REC TD' };
 const mainCols = pos => { const g = posGroup(pos); return g === 'kicking' ? ['g', 'fg', 'fga'] : g === 'rushing' ? ['g', 'car', 'ry', 'ypc', 'rtd', 'rec', 'rcy', 'rctd'] : g === 'passing' ? ['g', 'cmp', 'att', 'pct', 'py', 'ptd', 'int', 'rtg', 'ry', 'rtd'] : CATS[g].cols; };
+// Stats start in 1999, so anyone who played before that has short totals. Say so wherever they appear.
+const partial = p => p?.career?.start < 1999, since99 = '<span class="tag short">since 1999 only</span>';
+const shortNote = p => `${p.name} started in ${p.career.start}. Seasons before 1999 are missing, so these totals and best seasons are incomplete.`;
 async function playerView(id) {
   const p = await playerData(id); if (!p) return { title: 'Player', html: empty('No stats found for that player.') };
   const S = SEASON(), [w1, w0, inj, miles] = await Promise.all([tryLoad(`player_weeks_${S}`, []), tryLoad(`player_weeks_${S - 1}`, []), tryLoad('injuries', {}), p.now ? milestones([p.team]) : []]);
   const hurt = p.active && (inj[p.team] || []).find(i => norm(i.name) === norm(p.name)), mine = miles.filter(m => m.p.id === id);
   const cols = mainCols(p.pos), rank = k => { const v = PCOL[k][1](p.now); return v > 0 ? 1 + p.league.filter(x => PCOL[k][1](x) > v).length : 0; }, noRank = ['g', 'int', 'rtg', 'pct', 'ypc', 'ypr', 'ypa', 'pepa', 'sk', 'fum'];
   const log = (rows, s) => { const r = rows.filter(x => x.id === id).sort((a, b) => b.week - a.week); const cc = cols.filter(c => c !== 'g' && !HIDE_IN_RANGE.includes(c) && !['ryg', 'rcyg'].includes(c)); return r.length ? `<div class="panel"><h2>${s} game log</h2>${table(`log${s}`, [{ l: 'Week', v: x => x.week, h: x => x.week <= 18 ? x.week : esc(weekName(x.week)) }, { l: 'Opp', v: x => x.opp, h: x => `<span class="nowrap">${logo(x.opp, 18)} ${x.opp}</span>` }, ...cc.map(k => posGroup(p.pos) !== (CATS.rushing.cols.includes(k) ? 'rushing' : 'receiving') && MIXED[k] ? { ...col(k), l: MIXED[k] } : col(k))], r, { rank: false })}</div>` : ''; };
-  const tot = {}; let since;
+  const tot = {};
   if (p.career || p.now) CAREER_KEYS.forEach(k => { tot[k] = (p.career?.[k] || 0) + (p.now ? statOf(p.now, k) : 0); const cur = p.now ? statOf(p.now, k) : 0; tot[k + 'b'] = cur > (p.career?.[k + '_best'] || 0) ? [cur, S] : [p.career?.[k + '_best'] || 0, p.career?.[k + '_year']]; });
-  since = p.career?.first;
   COPY.guest = () => [p.name.toUpperCase(), `${TEAMS[p.team]?.name || p.team}, ${p.pos}${p.active ? '' : `, last season ${p.career?.last}`}`, bioLine(p), hurt ? `Injury: ${hurt.status}${injNote(hurt) ? `, ${injNote(hurt)}` : ''}` : '', '',
     ...(p.now ? [`${S} SEASON`, ...cols.map(k => `${PCOL[k][3]}: ${fmt(PCOL[k][1](p.now), PCOL[k][2])}`), ''] : []), ...(mine.length ? ['MILESTONES IN REACH', ...mine.map(m => `• ${mileText(m)}`), ''] : []),
-    ...(CAREER_KEYS.some(k => tot[k] > 0) ? ['CAREER, REGULAR SEASON', ...CAREER_KEYS.filter(k => tot[k] > 0).map(k => `${CAREER_LABEL[k]}: ${auto(Math.round(tot[k] * 10) / 10)} (best season ${auto(tot[k + 'b'][0])} in ${tot[k + 'b'][1]})`), since === 1999 ? 'Data starts in 1999, so earlier seasons are not counted.' : ''] : [])].filter((x, i, a) => x || a[i - 1]).join('\n');
+    ...(CAREER_KEYS.some(k => tot[k] > 0) ? [partial(p) ? `CAREER, REGULAR SEASON (SINCE 1999 ONLY)\n${shortNote(p)}` : 'CAREER, REGULAR SEASON', ...CAREER_KEYS.filter(k => tot[k] > 0).map(k => `${CAREER_LABEL[k]}: ${auto(Math.round(tot[k] * 10) / 10)} (best season ${auto(tot[k + 'b'][0])} in ${tot[k + 'b'][1]})`)] : [])].filter((x, i, a) => x || a[i - 1]).join('\n');
   return { title: p.name, html: `<div class="head band ply" style="${tcol(p.team)}"><div class="row" style="gap:16px">${shot(p, 130)}<div><h1>${esc(p.name)}</h1><div>${logo(p.team)} <a href="#team/${esc(p.team)}">${esc(TEAMS[p.team]?.name || p.team)}</a> · ${esc(p.pos)}${p.active ? '' : ` · last season ${p.career?.last}`}</div><div class="muted small">${esc(bioLine(p))}</div>${hurt ? `<div style="margin-top:6px">${injTag(hurt.status)} <span class="small muted">${esc(injNote(hurt))}</span></div>` : ''}</div></div><div class="row noprint"><button class="btn" data-copy="guest">Copy guest sheet</button><a class="btn" href="#compare/${esc(id)}">Compare</a></div></div>
     ${p.now ? `<h2 style="margin-bottom:8px">${S} season</h2><div class="tiles" style="margin-bottom:16px">${cols.map(k => `<div class="tile"><div class="l">${PCOL[k][3]}</div><div class="v">${fmt(PCOL[k][1](p.now), PCOL[k][2])}</div>${noRank.includes(k) || !rank(k) || rank(k) > 32 ? '' : rk(rank(k))}</div>`).join('')}</div>` : p.active ? warn(`No ${S} stats for ${esc(p.name)}.`) : ''}
     ${mine.length ? `<div class="panel"><h2>Milestones in reach</h2><ul class="points">${mine.map(m => `<li>${esc(mileText(m))}</li>`).join('')}</ul></div>` : ''}
-    <div class="cols"><div>${log(w1, S)}${log(w0, S - 1)}</div>${Object.keys(tot).length ? `<div class="panel"><h2>Career, regular season</h2><table><thead><tr><th>Stat</th><th class="r">Total</th><th class="r">Best season</th></tr></thead><tbody>${CAREER_KEYS.filter(k => tot[k] > 0).map(k => `<tr><td style="text-transform:capitalize">${CAREER_LABEL[k]}</td><td class="r"><b>${auto(Math.round(tot[k] * 10) / 10)}</b></td><td class="r orange">${auto(tot[k + 'b'][0])} <span class="muted">(${tot[k + 'b'][1]})</span></td></tr>`).join('')}</tbody></table>${since === 1999 ? '<p class="small muted">Data starts in 1999, so earlier seasons are not counted.</p>' : ''}</div>` : ''}</div>` };
+    <div class="cols"><div>${log(w1, S)}${log(w0, S - 1)}</div>${Object.keys(tot).length ? `<div class="panel"><h2>Career, regular season</h2>${partial(p) ? `<div class="warn"><b>Since 1999 only.</b> ${esc(shortNote(p))}</div>` : ''}<table><thead><tr><th>Stat</th><th class="r">Total</th><th class="r">Best season</th></tr></thead><tbody>${CAREER_KEYS.filter(k => tot[k] > 0).map(k => `<tr><td style="text-transform:capitalize">${CAREER_LABEL[k]}</td><td class="r"><b>${auto(Math.round(tot[k] * 10) / 10)}</b>${partial(p) ? ` ${since99}` : ''}</td><td class="r orange">${auto(tot[k + 'b'][0])} <span class="muted">(${tot[k + 'b'][1]})</span></td></tr>`).join('')}</tbody></table></div>` : ''}</div>` };
 }
 const CAREER_KEYS = Object.keys(CAREER_LABEL);
 
@@ -950,11 +968,11 @@ async function compareView(arg) {
   const box = i => `<div class="panel"><h2>Player ${i + 1}</h2><div class="search"><input type="search" class="input" data-cmp="${i}" placeholder="Type a name…" aria-label="Player ${i + 1}" autocomplete="off" value="${esc(ps[i]?.name || '')}"><div class="results"></div></div>${ps[i] ? `<div class="row" style="margin-top:14px;gap:16px;flex-wrap:nowrap">${shot(ps[i], 110)}<div><h2>${pcell(ps[i])}</h2><div>${logo(ps[i].team)} ${esc(ps[i].team)} · ${esc(ps[i].pos)}</div><div class="small muted">${esc(bioLine(ps[i]))}</div></div></div>` : ''}</div>`;
   let body = '';
   if (ps[0] && ps[1]) {
-    const line = (l, a, b, dp, low) => { if (!(a > 0) && !(b > 0)) return ''; const w = a == null || b == null || a === b ? 0 : (a > b) !== !!low ? 1 : 2; return `<tr><td class="${w === 1 ? 'green' : ''}"><b>${fmt(a, dp)}</b></td><td class="c muted">${l}</td><td class="r ${w === 2 ? 'green' : ''}"><b>${fmt(b, dp)}</b></td></tr>`; };
-    const t = (title, rows) => rows ? `<div class="panel"><h2>${title}</h2><table><thead><tr><th>${esc(ps[0].name)}</th><th></th><th class="r">${esc(ps[1].name)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : '';
+    const short = ps.filter(partial), line = (l, a, b, dp, low, even) => { if (!(a > 0) && !(b > 0)) return ''; const w = even || a == null || b == null || a === b ? 0 : (a > b) !== !!low ? 1 : 2; return `<tr><td class="${w === 1 ? 'green' : ''}"><b>${fmt(a, dp)}</b></td><td class="c muted">${l}</td><td class="r ${w === 2 ? 'green' : ''}"><b>${fmt(b, dp)}</b></td></tr>`; };
+    const t = (title, rows, note = '', tag = () => '') => rows ? `<div class="panel"><h2>${title}</h2>${note}<table><thead><tr><th>${esc(ps[0].name)}${tag(ps[0])}</th><th></th><th class="r">${esc(ps[1].name)}${tag(ps[1])}</th></tr></thead><tbody>${rows}</tbody></table></div>` : '';
     const keys = [...new Set([...mainCols(ps[0].pos), ...mainCols(ps[1].pos)])], sea = k => keys.map(c => line(PCOL[c][3], ps[0][k] && PCOL[c][1](ps[0][k]), ps[1][k] && PCOL[c][1](ps[1][k]), PCOL[c][2], ['int', 'sk', 'fum'].includes(c))).join('');
     const car = (p, k) => (p.career?.[k] || 0) + (p.now ? statOf(p.now, k) : 0);
-    body = `<div class="cols">${t(`${S} season`, sea('now')) || `<div class="panel">${empty(`Neither has ${S} stats.`)}</div>`}${t(`${S - 1} season`, sea('prev'))}</div>${t('Career, regular season', CAREER_KEYS.map(k => line(`<span style="text-transform:capitalize">${CAREER_LABEL[k]}</span>`, car(ps[0], k), car(ps[1], k), k === 'def_sacks' ? 1 : 0)).join(''))}`;
+    body = `<div class="cols">${t(`${S} season`, sea('now')) || `<div class="panel">${empty(`Neither has ${S} stats.`)}</div>`}${t(`${S - 1} season`, sea('prev'))}</div>${t('Career, regular season', CAREER_KEYS.map(k => line(`<span style="text-transform:capitalize">${CAREER_LABEL[k]}</span>`, car(ps[0], k), car(ps[1], k), k === 'def_sacks' ? 1 : 0, false, short.length)).join(''), short.length ? `<div class="warn"><b>Since 1999 only.</b> ${short.map(p => esc(shortNote(p))).join(' ')} No winner is marked.</div>` : '', p => partial(p) ? `<br>${since99}` : '')}`;
   }
   return { title: 'Compare', html: head('Compare players', 'Anyone since 1999. The better number is in green.') + `<div class="cols">${box(0)}${box(1)}</div>${body}` };
 }
@@ -981,7 +999,7 @@ async function findPlayers(q, n = 8) {
   if (k.length < 2) return [];
   const weight = p => p.def_sacks * 20 + p.passing_yards / 4 + p.rushing_yards + p.receiving_yards + (p.def_tackles_combined ?? tackles(p) ?? 0) * 5 || 0;
   for (const [list, tier] of [[now, 0], [bio, 1], [car, 2]]) for (const p of list) if (!seen.has(p.id) && norm(p.name).includes(k)) { seen.add(p.id); out.push({ p, tier, w: weight(p), start: String(p.name).split(/\s+/).some(x => norm(x).startsWith(k)) || norm(p.name).startsWith(k) }); }
-  return out.sort((a, b) => b.start - a.start || a.tier - b.tier || b.w - a.w).slice(0, n).map(x => ({ ...x.p, old: x.tier === 2 ? `${x.p.first}–${x.p.last}` : '' }));
+  return out.sort((a, b) => b.start - a.start || a.tier - b.tier || b.w - a.w).slice(0, n).map(x => ({ ...x.p, old: x.tier === 2 ? `${x.p.start || x.p.first}–${x.p.last}` : '' }));
 }
 const hitText = p => `${logo(p.team, 18)}<span>${esc(p.name)} <span class="muted small">${esc(p.pos)}, ${esc(p.old || p.team)}</span></span>`;
 let searchN = 0;

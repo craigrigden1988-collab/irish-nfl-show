@@ -241,8 +241,11 @@ async function bios() {
 async function career() {
   const through = SEASON - 1;
   if (existsSync(path('career'))) {
-    try { if (JSON.parse(readFileSync(path('career'), 'utf8')).through === through) return console.log('  –  career already built'); } catch { /* rebuild */ }
+    try { const old = JSON.parse(readFileSync(path('career'), 'utf8')); if (old.through === through && old.cols.includes('start')) return console.log('  –  career already built'); } catch { /* rebuild */ }
   }
+  // rookie season tells the app whose totals are missing years before CAREER_START
+  const info = parseCSV(await get(`${NFLVERSE}/players/players.csv`, 'text')); needCols(info, ['gsis_id', 'rookie_season'], 'players.csv');
+  const rookie = new Map(info.map(r => [r.gsis_id, num(r.rookie_season)]));
   const map = new Map();
   for (let y = CAREER_START; y <= through; y++) {
     const rows = await seasonCSV(y); // any missing season aborts, so totals are never silently short
@@ -257,8 +260,8 @@ async function career() {
     }
   }
   const rows = [...map].filter(([, p]) => p.tot.some(v => v > 0))
-    .map(([id, p]) => [id, p.name, p.pos, p.team, p.first, p.last, p.n, ...p.tot.map(v => Math.round(v * 10) / 10), ...p.best.flat()]);
-  save('career', { from: CAREER_START, through, stats: CAREER, cols: ['id', 'name', 'pos', 'team', 'first', 'last', 'seasons', ...CAREER, ...CAREER.flatMap(c => [`${c}_best`, `${c}_year`])], rows });
+    .map(([id, p]) => [id, p.name, p.pos, p.team, rookie.get(id) || p.first, p.first, p.last, p.n, ...p.tot.map(v => Math.round(v * 10) / 10), ...p.best.flat()]);
+  save('career', { from: CAREER_START, through, stats: CAREER, cols: ['id', 'name', 'pos', 'team', 'start', 'first', 'last', 'seasons', ...CAREER, ...CAREER.flatMap(c => [`${c}_best`, `${c}_year`])], rows });
 }
 
 // ── game reviews (from play-by-play) ───────────────────────────────────────
