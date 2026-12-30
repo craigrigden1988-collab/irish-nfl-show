@@ -20,7 +20,7 @@ Live at https://irish-nfl-show.pages.dev. Pushing to `main` deploys it (Cloudfla
 
 ## Reviews, Super Bowl and draft
 - `reviews_YYYY.json`: one entry per finished game, built from nflverse play-by-play (arrives overnight). Turnover counts are corrected from `team_weeks_*`. Explosive = 20+ yard pass or 10+ yard run. A finished game's page becomes the review; `#review/2026-16` is the whole week.
-- `#shows` (Show Planner), `#superbowl`, `#draft`, `#draft/NYG`, `#draft/NFC East`.
+- `#superbowl`, `#draft`, `#draft/NYG`, `#draft/NFC East`.
 - Draft year = `SEASON() + 1`. ESPN's draft data can't be read by a browser, so the script saves it; the workflow has extra 15-minute runs on draft nights.
 - **Every spring:** update the draft-night dates in the workflow, and `EVENTS` in `index.html` (Super Bowl and draft dates and venues). `OUR_TEAMS` in `index.html` says who supports whom.
 - `pick_trades.json` only runs to its `through` date. Show it as recorded trades, never as "who owns what".
@@ -37,13 +37,18 @@ Live at https://irish-nfl-show.pages.dev. Pushing to `main` deploys it (Cloudfla
 - Career totals start in 1999. `career.json` is rebuilt only when a season completes.
 - The records list in `index.html` is kept by hand; check it each spring.
 
+## Design
+"Broadcast": TV match graphics in team colours. Two colour schemes, blue (standard) and dark, set by the variables at the top of the CSS. Both have dark pages, so logos always come from ESPN's `500-dark` set.
+- `banner()` is the full-width match graphic, `gameBar()` the smaller one, and `.band` the team-colour heading on team, player and draft pages (pass a team code to `head()`).
+- Every page is in the top menu. Nothing is grouped, by request.
+- Finished-game pages must print on one A4 page (`.review-print`).
+
 ## Local storage
-IndexedDB `irishNflShowDB` v5: `notes`, `pinned`, `meta` (theme). Notes are per browser; people share them with the notes file on Show Notes. Don't rename these stores.
+IndexedDB `irishNflShowDB` v5: `pinned`, `meta` (theme). Don't rename these stores. Show Notes and Show Planner were removed on request in Dec 2026; the old `notes` store is left alone because it may hold someone's notes.
 
 ## Run it locally
 `node scripts/fetch-nfl-data.mjs`, then serve the folder with any static server and open it.
 
 ## Ideas not done
 - Password: Cloudflare Access (email PIN, free up to 50 users).
-- Shared notes: would need Cloudflare KV or D1 behind Access.
 - PFF grades from a CSV export.
