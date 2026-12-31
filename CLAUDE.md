@@ -20,6 +20,8 @@ Live at https://irish-nfl-show.pages.dev. Pushing to `main` deploys it (Cloudfla
 
 ## Reviews, Super Bowl and draft
 - `reviews_YYYY.json`: one entry per finished game, built from nflverse play-by-play (arrives overnight). Turnover counts are corrected from `team_weeks_*`. Explosive = 20+ yard pass or 10+ yard run. A finished game's page becomes the review; `#review/2026-16` is the whole week.
+- `#stats`: player cards (`statCard()`) with a sort button per stat, or a table (`UI.statView`). Averages use the NFL's per-game minimums (`STAT_MIN`).
+- `#teamstats` (`teamCard()`) and `#milestones` (`mileCard()`) are cards with a Table button too. Standings, Injuries, Records, Compare and News stay as rows on purpose.
 - `#draft`: draft order as cards (`orderCard()`). Traded first-rounders are kept by hand in `FIRSTS`: update it, with the date, after any trade. `#draft/results` and `#draft/combine` hang off the bottom of it.
 - `#draft/prospects`, `#prospect/ID`: ESPN's ranked prospects for the next draft (`prospects_YEAR.json`, fetched once a day by `prospects()`). A listed player may not have declared: keep the warning. Don't copy ESPN's scouting text.
 - `#superbowl`, `#draft`, `#draft/NYG`, `#draft/NFC East`.

@@ -85,6 +85,7 @@ tr:has(.go){cursor:pointer}.go{display:inline-grid;place-items:center;width:52px
 /* player cards */
 .plrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.plr{background:linear-gradient(160deg,color-mix(in srgb,var(--tc),#fff 10%),color-mix(in srgb,var(--tc),#000 38%));color:#fff;overflow:hidden;padding:18px 18px 0;display:flex;flex-direction:column;text-shadow:0 1px 5px #0007}.plr:hover{color:#fff;outline:3px solid var(--orange)}.plr .n{font:italic 800 62px/.9 var(--cond)}.plr .n small{font-size:22px}.plr h3{font-size:27px;line-height:1;margin-top:6px}.cap{font:italic 700 17px/1.2 var(--cond);color:#FFD60A}.ord .n{display:flex;justify-content:space-between;align-items:center;min-height:92px}.ord .n img{object-fit:contain;filter:drop-shadow(0 2px 6px #0006)}.ord h3{margin:2px 0 4px}.ord .last{background:#000000a6;margin:auto -18px 0;padding:12px 18px 14px;text-shadow:none}.ord>.small{padding-bottom:14px}.ord .was{padding:8px 0 0;font-size:14px;line-height:1.4}.ord .was b{font-size:16px}.gap{display:inline-block;background:#FFD60A;color:#0B1536;font-size:13px;font-weight:600;line-height:1.35;padding:0 6px;white-space:nowrap}
 .pro{padding:0;position:relative}.pro .top3{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 0}.pro .top3 .logo-img,.pro .top3 i{width:52px;height:52px}.pro .top3 b{font:italic 800 34px/1 var(--cond)}.pro h3,.pro .col{padding:0 14px}.pro h3{margin-top:10px}.pro .face{width:100%;margin:auto 0 0;aspect-ratio:240/175}.pro .sea{background:#000000b0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 8px 10px;text-align:center;text-shadow:none;min-height:86px;align-content:center}.pro .sea b{display:block;font:italic 800 27px/1 var(--cond)}.pro .sea span{font-size:13px}.pro .sea small{grid-column:1/-1;font-size:13px;margin-bottom:3px;color:#ffffffd0}
+.sea .on b,.sea .on span{color:#FFD60A}.sea em{font-style:normal;font-size:12px;color:#ffffffd0;display:block}.tst .big{width:46%;height:auto;aspect-ratio:1;object-fit:contain;margin:auto;padding:12px 0;display:block}.pro.mst .sea{grid-template-columns:1fr}.pro.mst .sea b{font-size:38px}.pro.mst .sea small{font-size:14px;margin:0}.sp{width:12px}.sorts{gap:6px}.sorts .btn{min-height:38px;padding:6px 12px}
 .plr .face{width:114%;height:auto;margin:auto -7% 0;padding-top:12px}
 /* team and player pages open on the team's colour */
 .band{background:linear-gradient(105deg,color-mix(in srgb,var(--tc),#fff 6%),color-mix(in srgb,var(--tc),#000 45%));color:#fff;margin:-28px calc(50% - 50vw) 24px;padding:30px max(28px,calc(50vw - 722px));align-items:center}.band .muted{color:#fff;opacity:.88}.band h1{display:flex;align-items:center;font-size:clamp(40px,5vw,72px);line-height:.92;text-shadow:0 2px 10px #0006}.band h1 .logo-img{width:120px;height:120px;margin-right:16px}.band>.row:first-child{flex-wrap:nowrap;gap:22px;min-width:0}.band>.row>.logo-img{width:150px;height:150px}.band .btn,.band select{background:#0000005c;color:#fff}.band .btn.on{background:#FFD60A;color:#0B1536}.band .btn:hover{background:#fff;color:#0B1536}.band option{background:#222;color:#fff}
@@ -97,6 +98,7 @@ tr:has(.go){cursor:pointer}.go{display:inline-grid;place-items:center;width:52px
   .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.team-grid .tile{padding:8px 10px;gap:8px;min-height:84px}.team-grid .logo-img{width:48px;height:48px}.team-grid h3{font-size:21px}.team-grid .l{font-size:13px}
   .top{margin-top:-20px}.top .vsb{height:270px}.top .slogo{width:calc(100% - 50px);height:56%;top:8%;left:6px}.top .h .slogo{right:6px}.top .sd>div{left:14px;right:4px;bottom:14px}.top .h>div{left:4px;right:14px}.top .nm{font-size:clamp(26px,8.2vw,34px)}.top .mid{width:88px}.top .mid span{font-size:14px}.top .mid b{font-size:31px}.low>div{padding:14px;flex-wrap:wrap}.low p{flex-basis:100%}
   .bars{margin-bottom:26px}.bar .vsb{height:88px}.bar .sd{padding:0 41px 0 2cqi}.bar .sd.h{padding:0 2cqi 0 41px}.bar .nm{font-size:4.9cqi}.ft{padding:12px 8px 10px 14px;grid-template-columns:auto auto 1fr}.ft>div{grid-column:1/-1}.panel>table td.r{white-space:normal}.scroll td{white-space:nowrap}.bar .mid span{font-size:12.5px}.slot{font-size:27px}.points .k{width:88px;font-size:18px}
+  .sp{display:none}.pro .sea{padding:9px 4px 10px}.pro .sea b{font-size:23px}.pro .sea span{font-size:12px}
   .plrs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.plr{padding:14px 12px 0}.ord .last{margin:auto -12px 0;padding:10px 12px 12px}.ord .n,.ord .n img{min-height:64px;height:64px}.ord .n img{width:64px}.ord .n{font-size:44px}.pro{padding:0}.pro .top3{padding:10px 10px 0}.pro .top3 .logo-img,.pro .top3 i{width:42px;height:42px}.pro h3,.pro .col{padding:0 10px}.plr .n{font-size:48px}.plr h3{font-size:23px}.band{margin-top:-20px;padding:22px 14px}.band>.row>.logo-img{width:92px;height:92px}.band h1 .logo-img{width:72px;height:72px;margin-right:10px}.band>.row:first-child{gap:14px}.band.ply .shot{width:136px;height:150px;object-position:center top}.band.ply h1{font-size:34px}.band.ply .noprint{padding-bottom:16px}.news img{width:92px;height:60px}
   .stk tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0;border-bottom:1px solid var(--line)}.stk tr:last-child{border:0}.stk td{border:0;padding:2px 6px}.stk .wide{grid-column:1/-1;order:3}
 }
@@ -253,7 +255,7 @@ const CATS = {
 };
 const HIDE_IN_RANGE = ['fum', 'r1', 'yac', 'air', 'qbh']; // not in the weekly file
 const posGroup = pos => pos === 'QB' ? 'passing' : ['RB', 'FB', 'HB'].includes(pos) ? 'rushing' : ['WR', 'TE'].includes(pos) ? 'receiving' : ['K', 'P', 'LS'].includes(pos) ? 'kicking' : 'defense';
-const col = k => ({ l: PCOL[k][0], v: PCOL[k][1], dp: PCOL[k][2], t: PCOL[k][3], num: true });
+const col = k => ({ k, l: PCOL[k][0], v: PCOL[k][1], dp: PCOL[k][2], t: PCOL[k][3], num: true });
 const pcell = p => `<a href="#player/${esc(p.id)}">${esc(p.name)}</a>`;
 const PLAYER_COLS = [{ l: 'Player', v: p => p.name, h: pcell }, { l: 'Pos', v: p => p.pos }, { l: 'Team', v: p => p.team, h: p => `<a class="nowrap" href="#team/${esc(p.team)}">${logo(p.team, 18)} ${esc(p.team)}</a>` }];
 const topBy = (rows, key, n = 5) => rows.filter(p => PCOL[key][1](p) > 0).sort((a, b) => PCOL[key][1](b) - PCOL[key][1](a)).slice(0, n);
@@ -504,7 +506,7 @@ const ALL_TIME_RECORDS = [
 // ═══ PAGES ════════════════════════════════════════════════════════════════
 // Each page is a function of the URL hash (#game/401…, #team/KC) and returns HTML. Links can be shared.
 const NAV = [['week', 'This Week'], ['review', 'Week Review'], ['superbowl', 'Super Bowl'], ['draft', 'Draft'], ['standings', 'Standings'], ['stats', 'Player Stats'], ['teamstats', 'Team Stats'], ['injuries', 'Injuries'], ['milestones', 'Milestones'], ['teams', 'Teams'], ['compare', 'Compare'], ['records', 'Records'], ['news', 'News']];
-const UI = { statCat: 'passing', statTeam: '', statPos: '', from: 1, to: 18, form: 0, injTeam: '', injStatus: 'week', proPos: '', proSchool: '', proSort: '', newsTeam: '', standView: 'division', recView: 'records', carStat: 'passing_yards' };
+const UI = { statCat: 'passing', statTeam: '', statPos: '', statSort: '', statAsc: false, statView: 'cards', statShow: 30, teamView: 'cards', teamUnit: 'o', teamSort: 'pts', teamWorst: false, mileView: 'cards', mileKind: 'career', mileStat: '', mileSort: 'big', mileShow: 30, from: 1, to: 18, form: 0, injTeam: '', injStatus: 'week', proPos: '', proSchool: '', proSort: '', newsTeam: '', standView: 'division', recView: 'records', carStat: 'passing_yards' };
 const updatedNote = f => META.updated?.[f] ? `Updated ${dayTime(META.updated[f])}` : '';
 const head = (title, sub, right = '', team = '') => `<div class="head ${team && 'band'}" style="${team && tcol(team)}"><div><h1>${title}</h1>${sub ? `<div class="muted">${sub}</div>` : ''}</div><div class="row noprint">${right}</div></div>`;
 
@@ -923,33 +925,67 @@ async function standingsView(arg) {
 }
 
 // ── player stats ───────────────────────────────────────────────────────────
+const STAT_NAME = { g: 'Games', cmp: 'Completions', att: 'Attempts', pct: 'Completion %', py: 'Yards', ypa: 'Yards per attempt', ptd: 'TDs', int: 'Interceptions', rtg: 'Rating', sk: 'Times sacked', pepa: 'EPA per dropback', car: 'Carries', ry: 'Yards', rtd: 'TDs', ypc: 'Yards per carry', ryg: 'Yards per game', r1: 'First downs', fum: 'Fumbles',
+  tgt: 'Targets', rec: 'Catches', rcy: 'Yards', rctd: 'TDs', ypr: 'Yards per catch', rcyg: 'Yards per game', yac: 'Yards after catch', air: 'Air yards', tkl: 'Tackles', solo: 'Solo tackles', sacks: 'Sacks', tfl: 'Tackles for loss', qbh: 'QB hits', ff: 'Forced fumbles', dint: 'Interceptions', pd: 'Passes defended', td: 'Total TDs', rtdS: 'Rushing TDs', rctdS: 'Receiving TDs', sttd: 'Special teams TDs', dtd: 'Defensive TDs', ptdS: 'Passing TDs' };
+const STAT_SHORT = { int: 'INT', dint: 'INT', cmp: 'Comp.', pct: 'Comp. %', tfl: 'For loss', sttd: 'Special TDs' }; // room for these on a phone card
+const STAT_CARD = { passing: ['py', 'ptd', 'int'], rushing: ['ry', 'rtd', 'ypc'], receiving: ['rcy', 'rec', 'rctd'], defense: ['tkl', 'sacks', 'dint'], scoring: ['td', 'rtdS', 'rctdS'] };
+// Averages only rank players who meet the NFL's own minimum per team game, so one long run can't top the list
+const STAT_MIN = { passing: ['attempts', 14, 'pass attempts'], rushing: ['carries', 6.25, 'carries'], receiving: ['receptions', 1.875, 'catches'] }, AVERAGES = ['pct', 'ypa', 'rtg', 'pepa', 'ypc', 'ryg', 'ypr', 'rcyg'], BAD = ['int', 'sk', 'fum'];
+function statMin(rows, cat) { // team games: the middle team's busiest player
+  const m = {}; rows.forEach(p => { m[p.team] = Math.max(m[p.team] || 0, p.games); });
+  const g = Object.values(m).sort((a, b) => a - b); return STAT_MIN[cat] ? Math.ceil(STAT_MIN[cat][1] * (g[g.length >> 1] || 1)) : 0;
+}
+function rankPlayers(rows, cat, key, asc) {
+  const v = PCOL[key][1], by = PCOL[CATS[cat].by][1], avg = AVERAGES.includes(key), min = avg || asc ? statMin(rows, cat) : 0, shown = p => fmt(v(p), PCOL[key][2]);
+  const list = rows.filter(p => min ? p[STAT_MIN[cat][0]] >= min && v(p) != null : v(p) > 0 && (key !== 'g' || by(p) > 0)).sort((a, b) => (v(a) - v(b)) * (asc ? 1 : -1) || by(b) - by(a));
+  let n = 0; const rank = {}; list.forEach((p, i) => { if (!i || shown(p) !== shown(list[i - 1])) n = i + 1; rank[p.id] = n; });
+  const count = {}; Object.values(rank).forEach(x => { count[x] = (count[x] || 0) + 1; });
+  return { list, min, place: p => { const r = rank[p.id], w = asc ? (BAD.includes(key) ? 'fewest' : 'lowest') : BAD.includes(key) ? 'most' : ''; return `${count[r] > 1 ? 'Joint ' : ''}${w ? `${r > 1 ? `${ord(r)} ` : ''}${w}` : ord(r)} in the NFL`.replace(/^./, c => c.toUpperCase()); } };
+}
+function statCard(p, cat, key, place, espn) {
+  const three = [key, ...STAT_CARD[cat].filter(k => k !== key)].slice(0, 3);
+  return `<a class="plr pro" href="#player/${esc(p.id)}" style="${tcol(p.team)}"><div class="top3">${logo(p.team, 52) || '<i></i>'}<b>${esc(p.pos)}</b></div><h3>${esc(p.name)}</h3><div class="col">${esc(TEAMS[p.team]?.short || p.team)}</div><div class="col small">${place(p)}</div>${espn ? `<img class="face" src="https://a.espncdn.com/i/headshots/nfl/players/full/${esc(espn)}.png" alt="" width="240" height="175" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="face"></div>'}<div class="sea">${three.map(k => `<div class="${k === key ? 'on' : ''}"><b>${fmt(PCOL[k][1](p), PCOL[k][2])}</b><span>${STAT_SHORT[k] || STAT_NAME[k]}</span></div>`).join('')}</div></a>`;
+}
 async function statsView(arg) {
-  const want = +arg || SEASON(), cat = CATS[UI.statCat], range = UI.from > 1 || UI.to < 18;
+  const want = +arg || SEASON(), cat = CATS[UI.statCat], range = UI.from > 1 || UI.to < 18, bio = await tryLoad('bios', []), espn = Object.fromEntries(bio.map(b => [b.id, b.espn]));
   const r = await seasonPlayers(want); let rows = r.players, cols = cat.cols;
   if (range) { rows = aggregate((await tryLoad(`player_weeks_${r.season}`, [])).filter(w => w.week >= UI.from && w.week <= UI.to), Object.fromEntries(rows.map(p => [p.id, p]))); cols = cols.filter(c => !HIDE_IN_RANGE.includes(c)); }
   const highs = range ? [] : [['Passing yards', 'py'], ['Passing TDs', 'ptd'], ['Rushing yards', 'ry'], ['Rushing TDs', 'rtd'], ['Receiving yards', 'rcy'], ['Receptions', 'rec'], ['Touchdowns scored', 'td'], ['Sacks', 'sacks'], ['Interceptions', 'dint'], ['Tackles', 'tkl'], ['Tackles for loss', 'tfl'], ['Forced fumbles', 'ff']].map(([l, k]) => [l, k, topBy(rows, k, 5)]);
-  const maxAtt = Math.max(0, ...rows.map(p => p.attempts)), rated = rows.filter(p => p.attempts >= maxAtt * .4).sort((a, b) => rating(b) - rating(a)).slice(0, 5);
+  const qbMin = statMin(rows, 'passing'), rated = rankPlayers(rows, 'passing', 'rtg').list.slice(0, 5);
   if (highs.length && rated.length) highs.splice(2, 0, ['Passer rating', 'rtg', rated]);
-  const by = PCOL[cat.by][1];
-  const list = rows.filter(p => by(p) > 0 && (!UI.statTeam || p.team === UI.statTeam) && (!UI.statPos || (UI.statPos === 'DEF' ? posGroup(p.pos) === 'defense' : UI.statPos === 'RB' ? posGroup(p.pos) === 'rushing' : p.pos === UI.statPos)));
-  const c = [...PLAYER_COLS, ...cols.map(col)], wk = [...Array(18)].map((_, i) => [i + 1, `Week ${i + 1}`]);
+  const key = cols.includes(UI.statSort) ? UI.statSort : cat.by, asc = UI.statAsc && !!STAT_MIN[UI.statCat], R = rankPlayers(rows, UI.statCat, key, asc);
+  const list = R.list.filter(p => (!UI.statTeam || p.team === UI.statTeam) && (!UI.statPos || (UI.statPos === 'DEF' ? posGroup(p.pos) === 'defense' : UI.statPos === 'RB' ? posGroup(p.pos) === 'rushing' : p.pos === UI.statPos)));
+  const c = [...PLAYER_COLS, ...cols.map(col)], wk = [...Array(18)].map((_, i) => [i + 1, `Week ${i + 1}`]), cards = UI.statView === 'cards', show = list.slice(0, UI.statShow);
   return { title: 'Player Stats', html: head('Player stats', `${r.season} regular season${range ? `, ${UI.from === UI.to ? `Week ${UI.from}` : `Weeks ${UI.from} to ${UI.to}`}` : ''}. ${updatedNote(`players_${r.season}`)}`, select('statSeason', seasonOpts(), want, 'Season')) + fallbackNote(want, r)
-    + `<div class="panel"><h2>Player table</h2><div class="row" style="margin-bottom:10px">${pick('statCat', Object.entries(CATS).map(([k, v]) => [k, v.label]), UI.statCat)}</div>
-      <div class="row" style="margin-bottom:10px">${select('statTeam', teamOpts(), UI.statTeam, 'Team')}${select('statPos', [['', 'All positions'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE'], ['DEF', 'Defenders']], UI.statPos, 'Position')}
-      <span class="muted">From</span>${select('from', wk, UI.from, 'From week')}<span class="muted">to</span>${select('to', wk, UI.to, 'To week')}${range ? '<button class="btn" data-reset-weeks>Full season</button>' : ''}</div>
-      ${table('players', c, list, { sort: c.findIndex(x => x.t === PCOL[cat.by][3]), limit: 50 })}</div>`
+    + `<div class="row" style="margin-bottom:10px">${pick('statCat', Object.entries(CATS).map(([k, v]) => [k, v.label]), UI.statCat)}</div>
+      <div class="row" style="margin-bottom:14px">${select('statTeam', teamOpts(), UI.statTeam, 'Team')}${select('statPos', [['', 'All positions'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE'], ['DEF', 'Defenders']], UI.statPos, 'Position')}
+      <span class="muted">From</span>${select('from', wk, UI.from, 'From week')}<span class="muted">to</span>${select('to', wk, UI.to, 'To week')}${range ? '<button class="btn" data-reset-weeks>Full season</button>' : ''}${pick('statView', [['cards', 'Cards'], ['table', 'Table']], UI.statView)}</div>
+      <div class="muted small" style="margin-bottom:6px">Sort by${STAT_MIN[UI.statCat] ? '. Press the same one again to reverse it' : ''}</div><div class="row sorts" style="margin-bottom:14px">${pick('statSort', cols.map(k => [k, STAT_NAME[k] + (k === key ? asc ? ' ↑' : ' ↓' : '')]), key)}</div>
+      <p class="small muted" style="margin:0 0 18px">${plural(list.length, 'player')}.${R.min ? ` Only players with at least ${R.min} ${STAT_MIN[UI.statCat][2]}, the NFL’s minimum for averages.` : ''}</p>
+      ${cards ? `<h2 style="margin-bottom:12px">${cat.label}: ${STAT_NAME[key].replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())}</h2><div class="plrs">${show.map(p => statCard(p, UI.statCat, key, R.place, espn[p.id])).join('') || empty('Nobody matches those filters.')}</div>${list.length > show.length ? `<div class="row noprint" style="margin-top:16px"><button class="btn" data-set="statShow" data-val="${UI.statShow + 30}">Show ${Math.min(30, list.length - show.length)} more</button></div>` : ''}`
+      : `<div class="panel"><h2>Player table</h2>${table('players', c, list, { sort: c.findIndex(x => x.k === key), asc, limit: 50 })}</div>`}`
     + (highs.length ? `<h2 style="margin:22px 0 10px">${r.season} season highs</h2><div class="cards">${highs.map(([l, k, t]) => t.length ? `<div class="card"><div class="muted small">${l}</div><div class="osw orange" style="font-size:26px">${fmt(PCOL[k][1](t[0]), k === 'sacks' ? 1 : PCOL[k][2])}</div>${t.map((p, n) => `<div class="row ${n ? 'small' : ''}" style="padding:2px 0">${logo(p.team, 18)}${pcell(p)}${n ? `<span class="muted" style="margin-left:auto">${fmt(PCOL[k][1](p), PCOL[k][2])}</span>` : ''}</div>`).join('')}</div>` : '').join('')}</div>
-      <p class="small muted">Passer rating counts quarterbacks with at least 40% of the league-high attempts.</p>` : '') };
+      <p class="small muted">Passer rating counts quarterbacks with at least ${qbMin} attempts, the NFL’s minimum.</p>` : '') };
 }
 
+const TEAM_NAME = { o: { pts: 'Points', yds: 'Yards', pass: 'Passing yards', rush: 'Rushing yards', epaPass: 'EPA per dropback', epaRush: 'EPA per run', sacks: 'Sacks allowed', to: 'Turnovers', margin: 'Turnover margin' },
+  d: { pts: 'Points allowed', yds: 'Yards allowed', pass: 'Passing yards allowed', rush: 'Rushing yards allowed', epaPass: 'EPA per dropback', epaRush: 'EPA per run', sacks: 'Sacks made', to: 'Takeaways' } };
+const TEAM_SHORT = { pts: 'Points', yds: 'Yards', pass: 'Pass yds', rush: 'Rush yds', epaPass: 'EPA pass', epaRush: 'EPA run', sacks: 'Sacks', margin: 'TO margin' };
+function teamCard(t, u, key, rec) {
+  const val = k => k === 'margin' ? signed(t.margin) : fmt(t[u][k], TM[k][1]), r = k => k === 'margin' ? t.mr : t[u + 'r'][k], three = [key, ...['pts', 'yds', 'to'].filter(k => k !== key)].slice(0, 3);
+  return `<a class="plr pro tst" href="#team/${t.team}" style="${tcol(t.team)}"><div class="top3"><b>${ord(r(key))}</b><span class="small">${rec || ''}</span></div><h3>${esc(TEAMS[t.team]?.short || t.team)}</h3><img class="big" src="https://a.espncdn.com/i/teamlogos/nfl/500-dark/${t.team.toLowerCase()}.png" alt="" width="130" height="130" loading="lazy" onerror="this.style.visibility='hidden'"><div class="sea">${three.map(k => `<div class="${k === key ? 'on' : ''}"><b>${val(k)}</b><span>${TEAM_SHORT[k] || (u === 'o' ? 'Turnovers' : 'Takeaways')}</span><em>${ord(r(k))}</em></div>`).join('')}</div></a>`;
+}
 // ── team stats ─────────────────────────────────────────────────────────────
 async function teamStatsView(arg) {
-  const season = +arg || SEASON(), T = Object.values(await teamStats(season, UI.form));
+  const season = +arg || SEASON(), [stats, st] = await Promise.all([teamStats(season, UI.form), tryLoad(`standings_${season}`, [])]), T = Object.values(stats), rec = Object.fromEntries(st.map(s => [s.team, recText(s)]));
+  const u = UI.teamUnit, key = UI.teamSort, rankOf = t => key === 'margin' ? t.mr : t[u + 'r'][key], cards = UI.teamView === 'cards', list = [...T].sort((a, b) => (rankOf(a) - rankOf(b)) * (UI.teamWorst ? -1 : 1) || a.team.localeCompare(b.team));
   const mk = (u, r) => [{ l: 'Team', v: t => TEAMS[t.team]?.short || t.team, h: t => `<a class="nowrap" href="#team/${t.team}">${logo(t.team)} ${esc(TEAMS[t.team]?.short)}</a>` }, ...Object.entries(TM).map(([k, [l, dp, hi]]) => ({ l: { pts: 'PTS', yds: 'YDS', pass: 'PASS', rush: 'RUSH', epaPass: 'EPA/DB', epaRush: 'EPA/RUSH', sacks: 'SACKS', to: 'TO' }[k], t: l, num: true, dp, v: t => t[u][k], h: t => `<span class="nowrap">${fmt(t[u][k], dp)} ${rk(t[r][k])}</span>`, asc: u === 'o' ? !hi : !!hi })),
     ...(u === 'o' ? [{ l: 'TO +/-', t: 'Turnover margin', num: true, dp: 0, v: t => t.margin, h: t => `<span class="nowrap">${signed(t.margin)} ${rk(t.mr)}</span>` }] : [])];
   return { title: 'Team Stats', html: head('Team stats', `${season} regular season, per game, with league rank. ${updatedNote(`team_weeks_${season}`)}`, pick('form', [[0, 'Full season'], [4, 'Last 4 games']], UI.form) + select('teamSeason', seasonOpts(), season, 'Season'))
-    + (T.length ? `<div class="panel"><h2>Offence</h2>${table('off', mk('o', 'or'), T, { sort: 1 })}</div><div class="panel"><h2>Defence (what opponents did)</h2>${table('def', mk('d', 'dr'), T, { sort: 1, asc: true })}</div>
-    <p class="small muted">EPA is expected points added: how much each play helped or hurt the scoring chance. Above 0 is good for the offence.</p>` : empty('No team stats for this season yet.')) };
+    + `<div class="row" style="margin-bottom:14px">${cards ? pick('teamUnit', [['o', 'Offence'], ['d', 'Defence']], u) + '<span class="sp"></span>' : ''}${pick('teamView', [['cards', 'Cards'], ['table', 'Table']], UI.teamView)}</div>`
+    + (T.length ? (cards ? `<div class="muted small" style="margin-bottom:6px">Sort by, best first. Press the same one again for worst first</div><div class="row sorts" style="margin-bottom:18px">${pick('teamSort', Object.entries(TEAM_NAME[u]).map(([k, l]) => [k, l + (k === key ? UI.teamWorst ? ' ↑' : ' ↓' : '')]), key)}</div>
+      <h2 style="margin-bottom:12px">${u === 'o' ? 'Offence' : 'Defence'}: ${TEAM_NAME[u][key].replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())}${UI.teamWorst ? ', worst first' : ''}</h2><div class="plrs" style="margin-bottom:16px">${list.map(t => teamCard(t, u, key, rec[t.team])).join('')}</div>` : `<div class="panel"><h2>Offence</h2>${table('off', mk('o', 'or'), T, { sort: 1 })}</div><div class="panel"><h2>Defence (what opponents did)</h2>${table('def', mk('d', 'dr'), T, { sort: 1, asc: true })}</div>`) + `
+    <p class="small muted">EPA is expected points added: how much each play helped or hurt the scoring chance. Above 0 is good for the offence.${cards ? ' Points, yards, sacks and turnovers are per game.' : ''}</p>` : empty('No team stats for this season yet.')) };
 }
 
 // ── injuries, news, milestones ─────────────────────────────────────────────
@@ -968,12 +1004,20 @@ async function newsView() {
   const n = (await tryLoad('news', [])).filter(x => !UI.newsTeam || x.teams.includes(UI.newsTeam));
   return { title: 'News', html: head('News', updatedNote('news'), select('newsTeam', teamOpts(), UI.newsTeam, 'Team')) + `<div class="panel ${n.length ? 'newsgrid' : ''}"><h2>Latest stories</h2>${n.map(x => newsItem(x).replace(/<div class="small muted">/, `<div class="small muted">${esc(x.d)}<br>`)).join('') || empty('No recent stories for this team.')}</div>` };
 }
+function mileCard(x, g, espn) {
+  const need = auto(Math.round(x.need * 10) / 10), what = CAREER_LABEL[x.k];
+  return `<a class="plr pro mst" href="#player/${esc(x.p.id)}" style="${tcol(x.p.team)}"><div class="top3">${logo(x.p.team, 52) || '<i></i>'}<b>${esc(x.p.pos)}</b></div><h3>${esc(x.p.name)}</h3><div class="col">${g ? `${esc(TEAMS[g.away.abbr]?.short || g.away.abbr)} at ${esc(TEAMS[g.home.abbr]?.short || g.home.abbr)}` : 'No game this week'}</div>${espn ? `<img class="face" src="https://a.espncdn.com/i/headshots/nfl/players/full/${esc(espn)}.png" alt="" width="240" height="175" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="face"></div>'}<div class="sea"><div class="on"><b>${need}</b></div><small>${need === '1' ? what.replace(/s\b(?=$| for)/, '') : what} short of ${fmt(x.mark)}</small></div></a>`;
+}
 async function milestonesView() {
-  const [m, games] = await Promise.all([milestones(), weekGames(SEASON(), META.current_week)]), on = {};
+  const [m, sched, bio] = await Promise.all([milestones(), tryLoad(`schedule_${SEASON()}`, {}), tryLoad('bios', [])]), on = {}, games = (sched[META.current_week] || []).map(e => toGame(e, META.current_week)), espn = Object.fromEntries(bio.map(b => [b.id, b.espn]));
   games.forEach(g => { on[g.home.abbr] = on[g.away.abbr] = g; });
   const t = kind => m.filter(x => x.kind === kind), cols = [{ l: 'Player', v: x => x.p.name, h: x => pcell(x.p) }, { l: 'Team', v: x => x.p.team, h: x => `<span class="nowrap">${logo(x.p.team, 18)} ${x.p.team}</span>` }, { l: 'Needs', num: true, dp: 0, v: x => x.need, h: x => auto(Math.round(x.need * 10) / 10) }, { l: 'For', num: true, dp: 0, v: x => x.mark }, { l: 'Stat', v: x => CAREER_LABEL[x.k] }, { l: 'Game', v: x => on[x.p.team]?.date || '', h: x => { const g = on[x.p.team]; return g ? `<a class="nowrap" href="#game/${g.id}">${g.away.abbr} at ${g.home.abbr}</a>` : 'No game'; } }];
+  const cards = UI.mileView === 'cards', mine = t(UI.mileKind), stats = Object.keys(CAREER_LABEL).filter(k => mine.some(x => x.k === k)), away = x => x.need / (statOf(x.p, x.k) / (x.p.games || 1));
+  const list = mine.filter(x => !UI.mileStat || x.k === UI.mileStat); if (UI.mileSort === 'near') list.sort((a, b) => away(a) - away(b)); const show = list.slice(0, UI.mileShow);
   return { title: 'Milestones', html: head('Milestones in reach', 'Marks a player could hit next game, based on what they average. Regular season only.') + (META.current_week > 18 ? warn('The regular season is over, so these marks carry into next year.') : '')
-    + `<div class="cols"><div class="panel"><h2>Career</h2>${table('mc', cols, t('career'), { rank: false, limit: 60 })}</div><div class="panel"><h2>This season</h2>${table('ms', cols, t('season'), { rank: false, limit: 60 })}</div></div><p class="small muted">Career totals start in 1999, when nflverse data begins.</p>` };
+    + `<div class="row" style="margin-bottom:10px">${cards ? pick('mileKind', [['career', 'Career'], ['season', 'This season']], UI.mileKind) + '<span class="sp"></span>' : ''}${pick('mileView', [['cards', 'Cards'], ['table', 'Table']], UI.mileView)}</div>`
+    + (cards ? `<div class="row sorts" style="margin-bottom:10px">${pick('mileStat', [['', 'All stats'], ...stats.map(k => [k, CAREER_LABEL[k][0].toUpperCase() + CAREER_LABEL[k].slice(1)])], UI.mileStat)}</div><div class="row sorts" style="margin-bottom:18px"><span class="muted small">Sort by</span>${pick('mileSort', [['big', 'Biggest mark'], ['near', 'Most likely next game']], UI.mileSort)}<span class="muted small">${plural(list.length, 'milestone')}</span></div>
+      <h2 style="margin-bottom:12px">${UI.mileKind === 'career' ? 'Career' : 'This season'}</h2><div class="plrs">${show.map(x => mileCard(x, on[x.p.team], espn[x.p.id])).join('') || empty('Nobody is close to a mark here.')}</div>${list.length > show.length ? `<div class="row noprint" style="margin-top:16px"><button class="btn" data-set="mileShow" data-val="${UI.mileShow + 30}">Show ${Math.min(30, list.length - show.length)} more</button></div>` : ''}` : `<div class="cols"><div class="panel"><h2>Career</h2>${table('mc', cols, t('career'), { rank: false, limit: 60 })}</div><div class="panel"><h2>This season</h2>${table('ms', cols, t('season'), { rank: false, limit: 60 })}</div></div>`) + `<p class="small muted">Career totals start in 1999, when nflverse data begins.</p>` };
 }
 
 // ── teams ──────────────────────────────────────────────────────────────────
@@ -1144,7 +1188,11 @@ async function ticker() {
   const h = g.map(g => `<a href="#game/${g.id}">${g.state === 'in' ? '<span class="red">●</span> ' : ''}<b>${g.away.abbr}${g.state === 'pre' ? '' : ' ' + g.away.score}</b> ${g.state === 'pre' ? 'at' : '–'} <b>${g.home.abbr}${g.state === 'pre' ? '' : ' ' + g.home.score}</b> ${g.state === 'pre' ? g.tbd ? 'TBC' : dt(g.date, { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : esc(g.detail)}</a>`).join('');
   $('#ticker').innerHTML = h ? h + h.replace(/<a /g, '<a aria-hidden="true" tabindex="-1" ') : 'No games this week';
 }
-const SET = { week: v => go(`week/${$('[data-set=weekSeason]').value}-${v}`), reviewWeek: v => go(`review/${v}`), draftGo: v => go(v ? `draft/${v}` : 'draft'),
+const statSet = o => { Object.assign(UI, { statShow: 30 }, o); render(); };
+const mileSet = o => { Object.assign(UI, { mileShow: 30 }, o); render(); };
+const SET = { teamUnit: v => { UI.teamUnit = v; UI.teamWorst = false; if (v === 'd' && UI.teamSort === 'margin') UI.teamSort = 'pts'; render(); }, teamSort: v => { UI.teamWorst = v === UI.teamSort && !UI.teamWorst; UI.teamSort = v; render(); },
+  mileKind: v => mileSet({ mileKind: v, mileStat: '' }), mileStat: v => mileSet({ mileStat: v }), mileSort: v => mileSet({ mileSort: v }), mileShow: v => { UI.mileShow = +v; render(); }, statCat: v => statSet({ statCat: v, statSort: '', statAsc: false }), statTeam: v => statSet({ statTeam: v }), statPos: v => statSet({ statPos: v }), statShow: v => { UI.statShow = +v; render(); },
+  statSort: v => statSet({ statSort: v, statAsc: v === (UI.statSort || CATS[UI.statCat].by) && !!STAT_MIN[UI.statCat] && !UI.statAsc }), week: v => go(`week/${$('[data-set=weekSeason]').value}-${v}`), reviewWeek: v => go(`review/${v}`), draftGo: v => go(v ? `draft/${v}` : 'draft'),
   weekSeason: v => go(`week/${v}-${+v === SEASON() ? META.current_week : 18}`), standSeason: v => go(`standings/${v}`), statSeason: v => go(`stats/${v}`), teamSeason: v => go(`teamstats/${v}`), recSeason: v => go(`records/${v}`),
   from: v => { UI.from = +v; UI.to = Math.max(UI.to, UI.from); render(); }, to: v => { UI.to = +v; UI.from = Math.min(UI.from, UI.to); render(); }, form: v => { UI.form = +v; render(); }, injTeam: v => { UI.injTeam = v; if (location.hash === '#injuries') render(); else go('injuries'); } };
 const go = h => { location.hash = h; };
@@ -1159,7 +1207,7 @@ document.addEventListener('click', async e => {
   const d = t.dataset;
   if (t.closest('#qres')) { $('#qres').innerHTML = ''; $('#q').value = ''; }
   if (t.tagName === 'BUTTON' && d.set) set(d.set, d.val);
-  else if (d.sort) { const [id, i] = d.sort.split(':'), T = TABLES[id], c = T.cols[+i]; if (T.sort === +i) T.asc = !T.asc; else { T.sort = +i; T.asc = c.asc ?? !c.num; } $(`#tb-${id}`).innerHTML = tableHTML(id); $(`[data-sort="${d.sort}"]`)?.focus(); }
+  else if (d.sort) { const [id, i] = d.sort.split(':'), T = TABLES[id], c = T.cols[+i]; if (id === 'players' && c.k) return set('statSort', c.k); if (T.sort === +i) T.asc = !T.asc; else { T.sort = +i; T.asc = c.asc ?? !c.num; } $(`#tb-${id}`).innerHTML = tableHTML(id); $(`[data-sort="${d.sort}"]`)?.focus(); }
   else if ('foldAll' in d) { const shut = foldHeads().some(h => !h.classList.contains('shut')); foldHeads().forEach(h => setFold(h, shut)); foldsChanged(); }
   else if (d.jump) { const to = document.getElementById(d.jump); if (!to) return; foldHeads().filter(h => to.contains(h)).forEach(h => setFold(h, false)); foldsChanged(); to.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   else if (d.tsv) copy(tsv(d.tsv), 'Table copied');
