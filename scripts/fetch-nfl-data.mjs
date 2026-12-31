@@ -373,7 +373,52 @@ async function draft(year) {
   const at = (p, k) => { const v = p.athlete?.attributes?.find(a => a.name === k)?.displayValue; return v == null || v === '' || !Number.isFinite(+v) ? null : +v; };
   save(`draft_${year}`, { year, state: d.status?.state || 'pre', round: d.status?.round || 1,
     needs: Object.fromEntries((d.teams || []).filter(t => t.needs?.length).map(t => [t.abbreviation, t.needs.map(x => [pos[x.positionId] || '', x.met ? 1 : 0])])),
-    picks: (d.picks || []).map(p => ({ n: p.overall, r: p.round, team: abbr[p.teamId] || '', name: p.athlete?.displayName || '', pos: pos[p.athlete?.position?.id] || '', college: p.athlete?.team?.location || '', rank: at(p, 'overall'), prank: at(p, 'rank'), grade: at(p, 'grade'), trade: p.traded ? 1 : 0, note: p.tradeNote || '' })) });
+    picks: (d.picks || []).map(p => ({ id: String(p.athlete?.id || ''), n: p.overall, r: p.round, team: abbr[p.teamId] || '', name: p.athlete?.displayName || '', pos: pos[p.athlete?.position?.id] || '', college: p.athlete?.team?.location || '', rank: at(p, 'overall'), prank: at(p, 'rank'), grade: at(p, 'grade'), trade: p.traded ? 1 : 0, note: p.tradeNote || '' })) });
+}
+// ESPN's ranked prospects for the next draft, with college stats. Being listed doesn't mean a player has declared.
+// About three requests per player, so it only runs once a day.
+const DRAFT_CORE = 'https://sports.core.api.espn.com/v2/sports/football/leagues';
+const CFB = 'https://site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes';
+const CFB_STATS = {
+  passing: ['completions', 'passingAttempts', 'completionPct', 'passingYards', 'passingTouchdowns', 'interceptions', 'QBRating'],
+  rushing: ['rushingAttempts', 'rushingYards', 'yardsPerRushAttempt', 'rushingTouchdowns'],
+  receiving: ['receptions', 'receivingYards', 'yardsPerReception', 'receivingTouchdowns'],
+  defensive: ['totalTackles', 'soloTackles', 'sacks', 'passesDefended', 'interceptions', 'fumblesForced'],
+};
+async function pool(list, fn, size = 8) {
+  const out = []; let i = 0;
+  await Promise.all([...Array(size)].map(async () => { while (i < list.length) { const n = i++; out[n] = await fn(list[n]); } }));
+  return out;
+}
+async function prospects(year) {
+  const file = `prospects_${year}`, old = existsSync(path(file)) && JSON.parse(readFileSync(path(file), 'utf8'));
+  if (old && Date.now() - new Date(old.at) < 20 * 36e5) return console.log('  –  prospects already fetched today');
+  const https = u => u.replace('http://', 'https://'), idOf = ref => ref?.split('?')[0].split('/').pop() || '', key = n => n.toLowerCase().replace(/[^a-z]/g, '');
+  const list = await get(`${DRAFT_CORE}/nfl/seasons/${year}/draft/athletes?limit=1000`);
+  if (!list.items?.length) return console.log(`  –  no ${year} prospects yet`);
+  const attr = (a, k) => num(a.attributes?.find(x => x.name === k)?.displayValue);
+  const all = (await pool(list.items, x => get(https(x.$ref)))).filter(a => a.displayName && attr(a, 'overall')).sort((a, b) => attr(a, 'overall') - attr(b, 'overall')).slice(0, 300);
+  need(all.length >= 50, `only ${all.length} ranked prospects`);
+  const schools = Object.fromEntries((await get(`${SITE.replace('/nfl', '/college-football')}/teams?limit=1000`)).sports[0].leagues[0].teams.map(({ team: t }) => [t.id, t]));
+  const rosters = {}; let missed = 0;
+  const rows = await pool(all, async a => {
+    const sid = idOf(a.college?.$ref); let cid = idOf(a.athlete?.$ref);
+    if (!cid && sid) { // ESPN hasn't linked a few players to their college page: find them on the roster
+      const r = await (rosters[sid] ||= get(`${SITE.replace('/nfl', '/college-football')}/teams/${sid}/roster`).catch(() => ({})));
+      const hit = (r.athletes || []).flatMap(g => g.items || []).filter(p => key(p.displayName) === key(a.displayName)); if (hit.length === 1) cid = hit[0].id;
+    }
+    const [b, st] = cid ? await Promise.all([get(`${DRAFT_CORE}/college-football/athletes/${cid}`).catch(() => null), get(`${CFB}/${cid}/stats`).catch(() => null)]) : [];
+    if (!b) missed++;
+    const stats = {};
+    for (const c of st?.categories || []) {
+      const want = CFB_STATS[c.name]; if (!want) continue; const at = want.map(n => c.names.indexOf(n)); need(at.every(i => i >= 0), `college ${c.name} stats changed: ${c.names}`);
+      const seasons = c.statistics.map(t => [t.season.year, Object.values(st.teams || {}).find(x => x.slug === t.teamSlug)?.location || '', ...at.map(i => num(String(t.stats[i]).replace(/,/g, '')))]).filter(r => r.slice(2).some(v => v)); if (seasons.length) stats[c.name] = seasons;
+    }
+    const home = b?.birthPlace ? [b.birthPlace.city, b.birthPlace.state || b.birthPlace.country].filter(Boolean).join(', ') : '';
+    return { id: a.id, cid, name: a.displayName, pos: a.position?.abbreviation || '', rank: attr(a, 'overall'), prank: attr(a, 'rank'), sid, school: schools[sid]?.location || '', color: schools[sid]?.color || '', ht: num(a.height), wt: num(a.weight), cls: b?.experience?.displayValue || '', no: b?.jersey || '', home, stats };
+  });
+  need(missed <= rows.length * 0.15, `${missed} of ${rows.length} prospects had no college page`);
+  save(file, { year, at: NOW, statCols: CFB_STATS, rows });
 }
 async function draftHistory() {
   const rows = parseCSV(await get(`${NFLVERSE}/draft_picks/draft_picks.csv`, 'text'));
@@ -417,6 +462,7 @@ async function main() {
   await step('bios', bios);
   await step('reviews', () => reviews(SEASON));
   await step('draft', () => draft(SEASON + 1));
+  await step('prospects', () => prospects(SEASON + 1));
   await step('draft history', draftHistory);
   await step('pick trades', () => pickTrades(SEASON + 1));
   await step('combine', () => combine(SEASON + 1));
