@@ -32,12 +32,12 @@ const NOW = new Date().toISOString();
 // ── helpers ────────────────────────────────────────────────────────────────
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function get(url, as = 'json') {
+async function get(url, as = 'json', headers = {}) {
   let last;
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await sleep(1500 * attempt);
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IrishNFLShow/2.0)' }, signal: AbortSignal.timeout(60000) });
+      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IrishNFLShow/2.0)', ...headers }, signal: AbortSignal.timeout(60000) });
       if (r.ok) return await r[as]();
       last = new Error(`HTTP ${r.status} for ${url}`);
       if (r.status === 404) break;
@@ -438,6 +438,41 @@ async function combine(year) {
   save(`combine_${year}`, { cols: ['name', 'pos', 'school', 'ht', 'wt', 'forty', 'bench', 'vert', 'broad', 'cone', 'shuttle'], rows: mine.map(r => [r.player_name, r.pos, r.school, r.ht, ...['wt', 'forty', 'bench', 'vertical', 'broad_jump', 'cone', 'shuttle'].map(k => numOrNull(r[k]))]) });
 }
 
+// Recruiting, transfers and advanced stats for the prospects, from CollegeFootballData.com. Free plan: 1,000 requests a month.
+// This makes 14 requests every three days. The key is the CFBD_API_KEY secret in GitHub; it must never reach data/ or index.html.
+async function college(year) {
+  const file = `college_${year}`, KEY = process.env.CFBD_API_KEY, S = year - 1;
+  if (!existsSync(path(`prospects_${year}`))) return;
+  if (!KEY) return console.log('  –  college data skipped: no CFBD_API_KEY');
+  const old = existsSync(path(file)) && JSON.parse(readFileSync(path(file), 'utf8'));
+  if (old && Date.now() - new Date(old.at) < 70 * 36e5) return console.log('  –  college data fetched recently');
+  const api = q => get(`https://api.collegefootballdata.com/${q}`, 'json', { Authorization: `Bearer ${KEY}` });
+  const key = n => String(n || '').normalize('NFD').toLowerCase().replace(/[^a-z ]/g, '').replace(/ (jr|sr|ii|iii|iv)$/, '').replace(/ /g, '');
+  const back = (n, from) => [...Array(n)].map((_, i) => from - i), rows = JSON.parse(readFileSync(path(`prospects_${year}`), 'utf8')).rows;
+  const recruits = (await pool(back(5, S - 1), y => api(`recruiting/players?year=${y}&classification=HighSchool`), 3)).flat();
+  const portal = (await pool(back(6, year), y => api(`player/portal?year=${y}`), 3)).flat().filter(t => t.eligibility !== 'Withdrawn');
+  const [usage, ppa] = await Promise.all([api(`player/usage?year=${S}&excludeGarbageTime=true`), api(`ppa/players/season?year=${S}&excludeGarbageTime=true`)]);
+  need(recruits.length > 5000 && portal.length > 3000 && usage.length > 500 && ppa.length > 500, `college data looks short: ${recruits.length}, ${portal.length}, ${usage.length}, ${ppa.length}`);
+  const byId = Object.fromEntries(recruits.filter(r => r.athleteId).map(r => [r.athleteId, r])), use = Object.fromEntries(usage.map(u => [u.id, u.usage])), adv = Object.fromEntries(ppa.map(x => [x.id, x]));
+  const out = rows.map(p => {
+    const named = recruits.filter(r => key(r.name) === key(p.name)), town = r => p.home && key(p.home.split(',')[0]) === key(r.city);
+    const loose = named.filter(r => town(r) || (!p.cid && key(r.committedTo) === key(p.school))), r = byId[p.cid] || (loose.length === 1 ? loose[0] : null), id = p.cid || r?.athleteId;
+    // Transfers carry no player id, so only keep moves that link up, one after another, to the college he plays for now
+    const mine = portal.filter(t => key(`${t.firstName} ${t.lastName}`) === key(p.name)), moves = []; let at = key(p.school), season = year;
+    for (let t; at && (t = mine.filter(t => t.destination && key(t.destination) === at && key(t.origin) !== at && t.season <= season).sort((a, b) => b.season - a.season)[0]);) { moves.unshift([t.season, t.origin, t.destination]); at = key(t.origin); season = t.season - 1; }
+    const leaving = mine.find(t => t.season === year && p.school && key(t.origin) === key(p.school));
+    const o = { id: p.id };
+    if (r?.stars) o.rec = [r.year, r.stars, r.ranking || 0];
+    if (moves.length) o.moves = moves;
+    if (leaving) o.portal = [(leaving.transferDate || '').slice(0, 10), leaving.destination || ''];
+    const a = adv[id], u = use[id]; // only quarterbacks, runners and receivers have these
+    if (a && u && ['QB', 'RB', 'WR', 'TE'].includes(p.pos)) { const same = ppa.filter(x => x.position === a.position && x.totalPPA?.all != null); o.adv = { share: num(u.overall * 100), pass: num((u.pass || 0) * 100), per: num(a.averagePPA.all), tot: num(a.totalPPA.all), rank: 1 + same.filter(x => x.totalPPA.all > a.totalPPA.all).length, of: same.length }; }
+    return o;
+  });
+  const hit = out.filter(o => o.rec).length; need(hit >= rows.length * 0.6, `only ${hit} of ${rows.length} prospects matched a recruiting record`);
+  save(file, { year, at: NOW, rows: out });
+}
+
 // ── run ────────────────────────────────────────────────────────────────────
 async function main() {
   console.log(`🏈  Irish NFL Show data — season ${SEASON} — ${NOW}`);
@@ -463,6 +498,7 @@ async function main() {
   await step('reviews', () => reviews(SEASON));
   await step('draft', () => draft(SEASON + 1));
   await step('prospects', () => prospects(SEASON + 1));
+  await step('college data', () => college(SEASON + 1));
   await step('draft history', draftHistory);
   await step('pick trades', () => pickTrades(SEASON + 1));
   await step('combine', () => combine(SEASON + 1));

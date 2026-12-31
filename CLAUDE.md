@@ -23,6 +23,7 @@ Live at https://irish-nfl-show.pages.dev. Pushing to `main` deploys it (Cloudfla
 - `#stats`: player cards (`statCard()`) with a sort button per stat, or a table (`UI.statView`). Averages use the NFL's per-game minimums (`STAT_MIN`).
 - `#teamstats` (`teamCard()`) and `#milestones` (`mileCard()`) are cards with a Table button too. Standings, Injuries, Records, Compare and News stay as rows on purpose.
 - `#draft/mocks`: consensus of named analysts' mock drafts (`consensus()`), from `data/mocks_YEAR.json`, updated by hand when a new mock comes out. Pick numbers only, never the write-ups, always linked to the original. Don't scrape: NFL Mock Draft Database's robots.txt blocks Claude and sells an API.
+- Prospect pages also use `data/college_YEAR.json` (recruiting, transfers, 2027 portal, points added) from CollegeFootballData.com: `college()` in the fetch script, 14 requests every three days out of 1,000 a month. Key: `CFBD_API_KEY` GitHub secret, never in the site.
 - `#draft`: draft order as cards (`orderCard()`). Traded first-rounders are kept by hand in `FIRSTS`: update it, with the date, after any trade. `#draft/results` and `#draft/combine` hang off the bottom of it.
 - `#draft/prospects`, `#prospect/ID`: ESPN's ranked prospects for the next draft (`prospects_YEAR.json`, fetched once a day by `prospects()`). A listed player may not have declared: keep the warning. Don't copy ESPN's scouting text.
 - `#superbowl`, `#draft`, `#draft/NYG`, `#draft/NFC East`.
